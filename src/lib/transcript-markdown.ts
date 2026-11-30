@@ -1,12 +1,14 @@
 import type { Transcript } from "./types";
 
 export function transcriptPlatform(t: Transcript) {
-  return t.source === "youtube" ? "YouTube" : "TikTok";
+  return t.source === "youtube" ? "YouTube" : t.source === "instagram" ? "Instagram" : "TikTok";
 }
 
 export function transcriptTitle(t: Transcript) {
   return t.title?.trim() || t.description.split("\n")[0].trim() ||
-    (t.source === "youtube" ? `Vídeo de ${t.authorName || "YouTube"}` : `TikTok de @${t.author}`);
+    (t.source === "youtube"
+      ? `Vídeo de ${t.authorName || "YouTube"}`
+      : t.source === "instagram" ? `Reel de @${t.author}` : `TikTok de @${t.author}`);
 }
 
 export function transcriptAuthor(t: Transcript) {

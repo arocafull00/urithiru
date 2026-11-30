@@ -61,7 +61,7 @@ La columna **Plan** muestra el acceso de cada usuario en Diariamente: paciente, 
 
 Estos datos no salen de Clerk: Urithiru llama a la API de administración de Diariamente (`/api/admin/billing`) con `DIARIAMENTE_API_URL` y el secreto compartido `DIARIAMENTE_ADMIN_API_SECRET`, que debe coincidir con `ADMIN_API_SECRET` en Diariamente. Las operaciones las valida y audita Diariamente con el correo del administrador. Si la API no responde, la lista de usuarios se sigue mostrando con un aviso.
 
-## Transcriptor de TikTok y YouTube
+## Transcriptor de TikTok, YouTube e Instagram
 
 La sección **Transcriptor** (`/?view=transcriber`) convierte un vídeo público de TikTok en texto: pega el enlace (también los cortos `vm.tiktok.com`) y pulsa Transcribir. El servidor lee la página pública del vídeo, descarga la versión de menor calidad y la envía a Whisper (`whisper-large-v3-turbo`) en Groq.
 
@@ -82,7 +82,9 @@ Sin esa clave, se mantiene la extracción directa mediante [youtube-transcript-p
 
 Los vídeos sin subtítulos, privados o restringidos pueden no funcionar. Los fallos se muestran en el formulario y no guardan una transcripción vacía. No se descarga ni transcribe el audio de los vídeos sin subtítulos.
 
-La API acepta `{ "source": "youtube", "url": "…" }` o `{ "source": "tiktok", "url": "…" }`. Omitir `source` mantiene el comportamiento anterior de TikTok. Ambas opciones verifican el permiso de administrador en el servidor y responden sin caché pública.
+Para **Instagram**, elige ese origen y pega el enlace de un reel o una publicación de vídeo (`/reel/`, `/reels/`, `/p/`, `/tv/`, con o sin el usuario delante) de una cuenta pública. Instagram exige iniciar sesión para leer el vídeo desde un servidor (su API responde `401 require_login`), así que el servidor lanza el actor [`apify/instagram-scraper`](https://apify.com/apify/instagram-scraper) con `APIFY_TOKEN` (el mismo de la búsqueda de clientes), espera su resultado, descarga el vídeo desde el CDN de Instagram y lo transcribe con Whisper en Groq como en TikTok. Cada reel consume una fracción de céntimo del crédito gratuito de Apify (5 USD/mes), con un tope de 0,05 USD por ejecución; tarda unos 20-40 s. Solo se envía a Apify el enlace público del reel. Las fotos, carruseles sin vídeo y cuentas privadas dan un error claro. Se descargan con el prefijo `instagram-`.
+
+La API acepta `{ "source": "youtube", "url": "…" }`, `{ "source": "instagram", "url": "…" }` o `{ "source": "tiktok", "url": "…" }`. Omitir `source` mantiene el comportamiento anterior de TikTok. Ambas opciones verifican el permiso de administrador en el servidor y responden sin caché pública.
 
 ## Búsqueda de clientes
 

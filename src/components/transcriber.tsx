@@ -44,6 +44,24 @@ type Batch = {
 
 const MIN_GAP_MS = 3200;
 
+const SOURCES: Record<TranscriptSource, { label: string; hint: string; placeholder: string }> = {
+  tiktok: {
+    label: "TikTok",
+    hint: "Pega el enlace de un vídeo público o de un perfil. Se transcribe con Whisper en el plan gratuito de Groq.",
+    placeholder: "https://www.tiktok.com/@usuario",
+  },
+  youtube: {
+    label: "YouTube",
+    hint: "Pega el enlace de un vídeo público o un Short con subtítulos manuales o automáticos. Se priorizan los subtítulos en español.",
+    placeholder: "https://www.youtube.com/watch?v=…",
+  },
+  instagram: {
+    label: "Instagram",
+    hint: "Pega el enlace de un reel o una publicación de vídeo de una cuenta pública. Apify obtiene el vídeo y se transcribe con Whisper en Groq; tarda unos 20-40 s.",
+    placeholder: "https://www.instagram.com/reel/…",
+  },
+};
+
 async function requestTranscript(url: string, source: TranscriptSource) {
   const res = await fetch("/api/transcribe", {
     method: "POST",
@@ -79,7 +97,7 @@ export default function Transcriber() {
   const [error, setError] = useState("");
   const [batch, setBatch] = useState<Batch | null>(null);
   const stopped = useRef(false);
-  const platform = source === "youtube" ? "YouTube" : "TikTok";
+  const platform = SOURCES[source].label;
   const handle = source === "tiktok" ? tiktokProfileHandle(url) : null;
 
   async function submit(event: React.FormEvent) {
@@ -205,13 +223,12 @@ export default function Transcriber() {
             <SelectContent>
               <SelectItem value="tiktok">TikTok</SelectItem>
               <SelectItem value="youtube">YouTube</SelectItem>
+              <SelectItem value="instagram">Instagram</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <p className="text-xs text-muted-foreground mt-1">
-          {source === "youtube"
-            ? "Pega el enlace de un vídeo público o un Short con subtítulos manuales o automáticos. Se priorizan los subtítulos en español."
-            : "Pega el enlace de un vídeo público o de un perfil. Se transcribe con Whisper en el plan gratuito de Groq."}
+          {SOURCES[source].hint}
           {" "}Las transcripciones se guardan en este navegador.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -221,9 +238,7 @@ export default function Transcriber() {
             required
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder={source === "youtube"
-              ? "https://www.youtube.com/watch?v=…"
-              : "https://www.tiktok.com/@usuario"}
+            placeholder={SOURCES[source].placeholder}
             aria-label={`Enlace de ${platform}`}
             disabled={busy}
           />

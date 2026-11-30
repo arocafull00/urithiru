@@ -1,0 +1,143 @@
+import "server-only";
+import { vercelFetch } from "./vercel";
+import { mapConcurrent } from "./analytics";
+import {
+  summarizeNeon,
+  summarizeVercel,
+  type NeonProject,
+  type UsageProvider,
+  type UsageResult,
+} from "./usage-limits";
+
+const message = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback;
+
+async function vercelUsage(teamId: string): Promise<UsageProvider> {
+  const base: UsageProvider = {
+    provider: "vercel",
+    name: "Vercel",
+    plan: null,
+    periodLabel: "Últimos 30 días",
+    meters: [],
+    error: null,
+    dashboardUrl: "https://vercel.com/dashboard/usage",
+  };
+  try {
+    const to = new Date();
+    const from = new Date(to.getTime() - 30 * 86_400_000);
+    // /v2/usage is the endpoint the dashboard uses; billing charges are empty on Hobby.
+    const [team, usage] = await Promise.all([
+      teamId
+        ? vercelFetch(`/v2/teams/${encodeURIComponent(teamId)}`).then((r) =>
+            r.json(),
+          )
+        : null,
+      vercelFetch("/v2/usage", {
+        teamId,
+        type: "requests",
+        from: from.toISOString(),
+        to: to.toISOString(),
+      }).then((r) => r.json()),
+    ]);
+    if (!Array.isArray(usage.data))
+      throw new Error("Vercel ha devuelto un uso no válido.");
+    return {
+      ...base,
+      plan: team?.billing?.plan ?? null,
+      meters: summarizeVercel(usage.data),
+      dashboardUrl: team?.slug
+        ? `https://vercel.com/${team.slug}/~/usage`
+        : base.dashboardUrl,
+    };
+  } catch (error) {
+    return { ...base, error: message(error, "Uso de Vercel no disponible.") };
+  }
+}
+
+async function neonFetch(path: string, params: Record<string, string> = {}) {
+  const url = new URL(`/api/v2${path}`, "https://console.neon.tech");
+  for (const [key, value] of Object.entries(params))
+    if (value) url.searchParams.set(key, value);
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${process.env.NEON_API_KEY}`,
+      Accept: "application/json",
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw new Error(
+      typeof body.message === "string"
+        ? body.message.slice(0, 300)
+        : `Neon no está disponible (${response.status}).`,
+    );
+  return body;
+}
+
+async function neonUsage(): Promise<UsageProvider[]> {
+  const base: UsageProvider = {
+    provider: "neon",
+    name: "Neon",
+    plan: null,
+    periodLabel: "Periodo actual",
+    meters: [],
+    error: null,
+    dashboardUrl: "https://console.neon.tech/app/projects",
+  };
+  if (!process.env.NEON_API_KEY)
+    return [
+      {
+        ...base,
+        error: "Configura NEON_API_KEY en el servidor para ver el uso de Neon.",
+      },
+    ];
+  try {
+    const { projects = [] } = await neonFetch("/projects", {
+      limit: "50",
+      org_id: process.env.NEON_ORG_ID ?? "",
+    });
+    if (!projects.length) return [{ ...base, error: "No hay proyectos en Neon." }];
+    return await mapConcurrent(
+      projects as { id: string; name: string }[],
+      4,
+      async (p) => {
+        const name = `Neon · ${p.name}`;
+        const dashboardUrl = `https://console.neon.tech/app/projects/${p.id}`;
+        try {
+          const { project } = (await neonFetch(
+            `/projects/${encodeURIComponent(p.id)}`,
+          )) as { project: NeonProject & { consumption_period_start?: string } };
+          const since = project.consumption_period_start
+            ? new Date(project.consumption_period_start).toLocaleDateString(
+                "es-ES",
+                { day: "numeric", month: "short" },
+              )
+            : null;
+          return {
+            ...base,
+            name,
+            dashboardUrl,
+            periodLabel: since ? `Desde el ${since}` : base.periodLabel,
+            meters: summarizeNeon(project),
+          };
+        } catch (error) {
+          return {
+            ...base,
+            name,
+            dashboardUrl,
+            error: message(error, "Uso de Neon no disponible."),
+          };
+        }
+      },
+    );
+  } catch (error) {
+    return [{ ...base, error: message(error, "Uso de Neon no disponible.") }];
+  }
+}
+
+export async function getUsage(teamId: string): Promise<UsageResult> {
+  const [vercel, neon] = await Promise.all([vercelUsage(teamId), neonUsage()]);
+  return { providers: [vercel, ...neon], fetchedAt: new Date().toISOString() };
+}

@@ -61,6 +61,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { isPortfolioProject } from "@/lib/portfolio-project";
+import { formatUsage, type UsageResult } from "@/lib/usage-limits";
 
 const TrafficChart = dynamic(() => import("./traffic-chart"), {
   ssr: false,
@@ -745,6 +746,7 @@ function Overview({
           </button>
         </section>
       </div>
+      {!project && <UsagePanel team={team} userId={session.userId} />}
       {project ? (
         <>
         {isPortfolioProject(project) && <PortfolioVisitors project={project} team={team} period={period} userId={session.userId} />}
@@ -778,6 +780,87 @@ function Overview({
         compact
         search=""
       />
+    </>
+  );
+}
+function UsagePanel({ team, userId }: { team: string; userId: string }) {
+  const { data, error, isLoading } = useSWR<UsageResult>(
+    [`/api/usage?team=${encodeURIComponent(team)}`, userId],
+    { refreshInterval: 600000, revalidateOnFocus: false },
+  );
+  return (
+    <>
+      <div className="section-heading">
+        <div>
+          <h2>Uso de los planes</h2>
+          <p>Consumo frente a los límites gratuitos de Vercel y Neon</p>
+        </div>
+      </div>
+      {error ? (
+        <Notice error>{error.message}</Notice>
+      ) : isLoading || !data ? (
+        <Skeleton className="h-40 w-full" />
+      ) : (
+        <div className="usage-grid">
+          {data.providers.map((p) => (
+            <section key={p.name} className="panel usage-card">
+              <div className="panel-heading">
+                <div>
+                  <h2>{p.name}</h2>
+                  <p>
+                    {p.periodLabel}
+                    {p.provider === "vercel" &&
+                      ` · límites de Hobby${p.plan && p.plan !== "hobby" ? ` (tu plan: ${p.plan})` : ""}`}
+                  </p>
+                </div>
+                <a
+                  href={p.dashboardUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Abrir uso de ${p.name}`}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <ExternalLink size={14} />
+                </a>
+              </div>
+              {p.error ? (
+                <div className="small-empty">{p.error}</div>
+              ) : (
+                <div className="usage-meters">
+                  {p.meters.map((m) => {
+                    const pct = m.limit ? (m.used / m.limit) * 100 : 0;
+                    return (
+                      <div key={m.id}>
+                        <div>
+                          <span>{m.label}</span>
+                          <span>
+                            {formatUsage(m.used, m.unit)} /{" "}
+                            {formatUsage(m.limit, m.unit)}
+                          </span>
+                        </div>
+                        <div
+                          className={cn(
+                            "usage-track",
+                            pct >= 90 ? "danger" : pct >= 70 && "warning",
+                          )}
+                          role="meter"
+                          aria-label={m.label}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.round(pct)}
+                        >
+                          <span style={{ width: `${Math.min(pct, 100)}%` }} />
+                        </div>
+                        <small>{Math.round(pct)} % usado</small>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
     </>
   );
 }

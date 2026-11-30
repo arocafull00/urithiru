@@ -9,7 +9,7 @@ export type Section =
   | "logs"
   | "errors"
   | "settings";
-export type TranscriptSource = "tiktok" | "youtube";
+export type TranscriptSource = "tiktok" | "youtube" | "instagram";
 export type Transcript = {
   // Older cached TikTok transcripts have no source or title.
   source?: TranscriptSource;
