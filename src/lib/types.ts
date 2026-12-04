@@ -6,6 +6,7 @@ export type Section =
   | "activity"
   | "transcriber"
   | "leads"
+  | "effects"
   | "logs"
   | "errors"
   | "settings";

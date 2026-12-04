@@ -1,0 +1,42 @@
+export type Effect = { n: number; slug: string; name: string };
+
+const names = [
+  "Frame Break",
+  "Air Marker",
+  "Screen Dive",
+  "Headline Wall",
+  "Couch Wall",
+  "Orbit",
+  "Zoom Through Cut",
+  "Vertigo",
+  "Green Screen",
+  "Pull-Back Reveal",
+  "Timeline Burn",
+  "Word Pile",
+  "Blackout",
+  "Cover Story",
+  "Sticky Text",
+  "Paper Cut",
+  "Scene Text",
+  "Before and After",
+  "Shatter 3D",
+  "Dial Picker",
+  "Sketch to Color",
+  "Layer Build",
+  "Keyframe Track",
+  "Icon Metaphor",
+  "Word Cards",
+  "Section World",
+  "Prompt to Result",
+  "Wired Cards",
+  "Grid Fill",
+  "Stat Cards",
+  "Brush Reveal",
+  "Scatter Outro",
+];
+
+export const effects: Effect[] = names.map((name, i) => ({
+  n: i + 1,
+  name,
+  slug: `${String(i + 1).padStart(2, "0")}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+}));

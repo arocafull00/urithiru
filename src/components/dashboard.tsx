@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Captions,
   ChevronRight,
+  Clapperboard,
   CircleAlert,
   ExternalLink,
   FolderKanban,
@@ -86,6 +87,9 @@ const Transcriber = dynamic(() => import("./transcriber"), {
 const Leads = dynamic(() => import("./leads"), {
   loading: () => <Skeleton className="h-40 w-full" />,
 });
+const Effects = dynamic(() => import("./effects"), {
+  loading: () => <Skeleton className="h-72 w-full" />,
+});
 const formatNumber = (n: number | null | undefined) =>
   n == null ? "—" : n.toLocaleString("es-ES");
 const navigation = [
@@ -97,6 +101,7 @@ const navigation = [
   { id: "errors", name: "Errores", icon: CircleAlert, group: "Monitorización" },
   { id: "transcriber", name: "Transcriptor", icon: Captions, group: "Herramientas" },
   { id: "leads", name: "Clientes", icon: Radar, group: "Herramientas" },
+  { id: "effects", name: "Efectos", icon: Clapperboard, group: "Herramientas" },
   { id: "settings", name: "Configuración", icon: Settings2, group: "bottom" },
 ] as const;
 const navGroups = ["", "Proyectos", "Monitorización", "Herramientas"].map((title) => ({
@@ -410,7 +415,8 @@ function Workspace({
     section === "users" ||
     section === "activity" ||
     section === "transcriber" ||
-    section === "leads";
+    section === "leads" ||
+    section === "effects";
   const url = `/api/dashboard?period=${period}&team=${team}`;
   const snapshotKey = `${session.userId}:${team}:${period}`;
   const snapshot = useDashboard((s) => s.snapshots[snapshotKey]);
@@ -607,6 +613,8 @@ function Workspace({
             <Transcriber />
           ) : section === "leads" ? (
             <Leads />
+          ) : section === "effects" ? (
+            <Effects />
           ) : !session.vercel && section !== "settings" ? (
             <ConnectionEmpty />
           ) : section === "settings" ? (
