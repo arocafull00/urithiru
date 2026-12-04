@@ -188,7 +188,7 @@ export async function getDetails(
     }),
   );
   return {
-    pages: acquisitionPages(result[0]).map((page) => {
+    pages: acquisitionPages(result[0].filter((page) => !page.label.startsWith("/clic/"))).map((page) => {
       const { host, path } = splitHost(page.label);
       return host ? { ...page, label: `${host}${path}` } : page;
     }),

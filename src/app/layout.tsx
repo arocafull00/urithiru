@@ -1,7 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Poppins } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { PwaInstall } from "@/components/pwa";
 import "./globals.css";
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+});
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.APP_URL ??
@@ -46,8 +52,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning>
-      <body>
+    <html lang="es" className={poppins.variable} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <a className="skip-link" href="#main-content">
           Saltar al contenido
         </a>

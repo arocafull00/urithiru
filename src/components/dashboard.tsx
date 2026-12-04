@@ -62,6 +62,7 @@ import { cn } from "@/lib/utils";
 import { TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { isPortfolioProject } from "@/lib/portfolio-project";
 import { formatUsage, type UsageResult } from "@/lib/usage-limits";
+import { isClinicProject } from "@/lib/clinic-contacts";
 
 const TrafficChart = dynamic(() => import("./traffic-chart"), {
   ssr: false,
@@ -69,6 +70,9 @@ const TrafficChart = dynamic(() => import("./traffic-chart"), {
 });
 const PortfolioVisitors = dynamic(() => import("./portfolio-visitors"), {
   loading: () => <Skeleton className="h-72 w-full" />,
+});
+const ClinicContacts = dynamic(() => import("./clinic-contacts"), {
+  loading: () => <Skeleton className="h-40 w-full" />,
 });
 const Users = dynamic(() => import("./users"), {
   loading: () => <Skeleton className="h-72 w-full" />,
@@ -85,16 +89,21 @@ const Leads = dynamic(() => import("./leads"), {
 const formatNumber = (n: number | null | undefined) =>
   n == null ? "—" : n.toLocaleString("es-ES");
 const navigation = [
-  { id: "overview", name: "Vista general", icon: LayoutDashboard },
-  { id: "projects", name: "Proyectos", icon: FolderKanban },
-  { id: "users", name: "Usuarios", icon: UsersIcon },
-  { id: "activity", name: "Actividad", icon: GitCommitHorizontal },
-  { id: "transcriber", name: "Transcriptor", icon: Captions },
-  { id: "leads", name: "Clientes", icon: Radar },
-  { id: "logs", name: "Logs", icon: Terminal },
-  { id: "errors", name: "Errores", icon: CircleAlert },
-  { id: "settings", name: "Configuración", icon: Settings2 },
+  { id: "overview", name: "Vista general", icon: LayoutDashboard, group: "" },
+  { id: "projects", name: "Proyectos", icon: FolderKanban, group: "Proyectos" },
+  { id: "users", name: "Usuarios", icon: UsersIcon, group: "Proyectos" },
+  { id: "activity", name: "Actividad", icon: GitCommitHorizontal, group: "Proyectos" },
+  { id: "logs", name: "Logs", icon: Terminal, group: "Monitorización" },
+  { id: "errors", name: "Errores", icon: CircleAlert, group: "Monitorización" },
+  { id: "transcriber", name: "Transcriptor", icon: Captions, group: "Herramientas" },
+  { id: "leads", name: "Clientes", icon: Radar, group: "Herramientas" },
+  { id: "settings", name: "Configuración", icon: Settings2, group: "bottom" },
 ] as const;
+const navGroups = ["", "Proyectos", "Monitorización", "Herramientas"].map((title) => ({
+  title,
+  items: navigation.filter((n) => n.group === title),
+}));
+const settingsNav = navigation.find((n) => n.group === "bottom")!;
 class ApiError extends Error {
   constructor(
     public status: number,
@@ -134,7 +143,7 @@ function navigate(section: Section, project = "") {
 function Brand() {
   return (
     <span className="brand">
-      urithiru<span className="brand-dot">.</span>
+      urithiru
     </span>
   );
 }
@@ -322,6 +331,30 @@ function LoadingShell() {
   );
 }
 
+function NavButton({
+  item,
+  section,
+  onNavigate,
+}: {
+  item: (typeof navigation)[number];
+  section: Section;
+  onNavigate?: () => void;
+}) {
+  return (
+    <button
+      aria-current={section === item.id ? "page" : undefined}
+      onClick={() => {
+        navigate(item.id);
+        onNavigate?.();
+      }}
+      className={cn("nav-link", section === item.id && "active")}
+    >
+      <item.icon size={17} />
+      {item.name}
+    </button>
+  );
+}
+
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const section = useDashboard((s) => s.section);
   const clerk = useClerk();
@@ -330,22 +363,17 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <div className="sidebar-inner">
       <Brand />
       <nav aria-label="Navegación principal">
-        {navigation.map((item) => (
-          <button
-            key={item.id}
-            aria-current={section === item.id ? "page" : undefined}
-            onClick={() => {
-              navigate(item.id);
-              onNavigate?.();
-            }}
-            className={cn("nav-link", section === item.id && "active")}
-          >
-            <item.icon size={17} />
-            {item.name}
-          </button>
+        {navGroups.map((group) => (
+          <div key={group.title} className="nav-group">
+            {group.title && <p className="nav-group-title">{group.title}</p>}
+            {group.items.map((item) => (
+              <NavButton key={item.id} item={item} section={section} onNavigate={onNavigate} />
+            ))}
+          </div>
         ))}
       </nav>
       <div className="sidebar-bottom">
+        <NavButton item={settingsNav} section={section} onNavigate={onNavigate} />
         <button
           className="nav-link"
           onClick={async () => {
@@ -750,6 +778,7 @@ function Overview({
       {project ? (
         <>
         {isPortfolioProject(project) && <PortfolioVisitors project={project} team={team} period={period} userId={session.userId} />}
+        {isClinicProject(project) && project.analytics && <ClinicContacts project={project} team={team} period={period} userId={session.userId} />}
         <ProjectDetails
           project={project}
           team={team}
