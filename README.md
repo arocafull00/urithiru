@@ -195,10 +195,10 @@ Sin estas variables, Urithiru funciona con la API en vivo y no necesita una base
 
 Usuarios, contactos de clínicas y leads no se exponen. Tampoco hay herramientas que escriban.
 
-Antes de conectarlo, en el Dashboard de Clerk → **Configure → OAuth applications**, activa **Dynamic client registration** (Claude se registra solo como cliente). `APP_URL` debe ser la URL con la que Claude llega al servidor: el recurso OAuth es `${APP_URL}/mcp`.
+Cada URL del servidor debe estar registrada como servidor MCP en la instancia de Clerk (Dashboard → MCP servers, o `configure_mcp_server` del conector de Clerk). Eso activa el claim `aud` y el registro de clientes por CIMD. Ya están registradas `https://urithiru-psi.vercel.app/mcp` y `http://localhost:3018/mcp`. `APP_URL` debe ser la URL con la que Claude llega al servidor: el recurso OAuth es `${APP_URL}/mcp`.
 
-- **Claude Code (local):** con `pnpm dev --port 3018` en marcha, `claude mcp add --transport http urithiru http://localhost:3018/mcp` y autoriza con `/mcp`.
-- **claude.ai y Claude Desktop:** necesitan la URL pública desplegada. En **Ajustes → Conectores → Añadir conector personalizado**, usa `https://<tu-dominio>/mcp`.
+- **Claude Code:** `claude mcp add --scope user --transport http urithiru https://urithiru-psi.vercel.app/mcp` y después `claude mcp login urithiru`.
+- **claude.ai y Claude Desktop:** en **Ajustes → Conectores → Añadir conector personalizado**, usa `https://urithiru-psi.vercel.app/mcp`.
 
 ## Sesión, caché y PWA
 
