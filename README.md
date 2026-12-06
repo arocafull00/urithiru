@@ -178,6 +178,28 @@ La ingestión comprueba la firma HMAC-SHA1 del cuerpo original con comparación 
 
 Sin estas variables, Urithiru funciona con la API en vivo y no necesita una base de datos. La disponibilidad y el coste de Drains dependen del plan de Vercel; no se ha activado ningún servicio de pago.
 
+## Conectar con Claude (MCP)
+
+`/mcp` es un servidor MCP remoto de solo lectura. Claude inicia sesión con Clerk por OAuth y cada llamada vuelve a comprobar `ADMIN_EMAILS` / `ADMIN_USER_IDS`, como el panel. Herramientas:
+
+| Herramienta | Datos |
+| --- | --- |
+| `equipos`, `proyectos` | Equipos y proyectos de Vercel con su último despliegue |
+| `resumen` | Páginas vistas y visitantes por proyecto, con el periodo anterior y serie opcional |
+| `analytics_proyecto` | Páginas, dominios, fuentes, países y dispositivos de un proyecto |
+| `logs` | Vercel, Sentry y Supabase; `solo_errores` para fallos |
+| `actividad` | Resumen diario de commits de GitHub |
+| `uso` | Consumo del plan de Vercel |
+| `captacion_diariamente`, `altas_diariamente` | Visitas y registros de Diariamente por canal, solo agregados |
+| `embudo_portfolio`, `visitantes_portfolio` | Embudo de PostHog y totales de visitantes del porfolio |
+
+Usuarios, contactos de clínicas y leads no se exponen. Tampoco hay herramientas que escriban.
+
+Antes de conectarlo, en el Dashboard de Clerk → **Configure → OAuth applications**, activa **Dynamic client registration** (Claude se registra solo como cliente). `APP_URL` debe ser la URL con la que Claude llega al servidor: el recurso OAuth es `${APP_URL}/mcp`.
+
+- **Claude Code (local):** con `pnpm dev --port 3018` en marcha, `claude mcp add --transport http urithiru http://localhost:3018/mcp` y autoriza con `/mcp`.
+- **claude.ai y Claude Desktop:** necesitan la URL pública desplegada. En **Ajustes → Conectores → Añadir conector personalizado**, usa `https://<tu-dominio>/mcp`.
+
 ## Sesión, caché y PWA
 
 La caché solo permite mostrar información ya consultada. Clerk y la lista de administradores siguen protegiendo cada consulta. Una sesión con respuesta 401 se cierra y limpia la caché; un 403 propio también retira los datos. Los fallos de credenciales de Vercel se tratan como errores de la fuente y no como fallos de la sesión Clerk.

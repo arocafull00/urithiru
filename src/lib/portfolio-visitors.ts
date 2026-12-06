@@ -12,3 +12,6 @@ export const portfolioVisitorsSchema = z.object({
   since: z.iso.datetime({ offset: true }), until: z.iso.datetime({ offset: true }), page: count,
 });
 export type PortfolioVisitorsReport = z.infer<typeof portfolioVisitorsSchema>;
+
+export const visitorSites = ["all", "business", "portfolio", "products"] as const;
+export type VisitorSite = (typeof visitorSites)[number];
