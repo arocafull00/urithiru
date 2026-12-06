@@ -6,6 +6,8 @@ import {
   domainBreakdown,
   mapConcurrent,
   metrics,
+  optionalMetrics,
+  previousRange,
   splitHost,
   trafficSeries,
 } from "./analytics";
@@ -38,11 +40,15 @@ export async function vercelFetch(
   });
   if (!response.ok) {
     let message = `Vercel no está disponible (${response.status}).`;
-    try {
-      const body = await response.json();
-      if (typeof body.error?.message === "string")
-        message = body.error.message.slice(0, 300);
-    } catch {}
+    if (response.status === 429)
+      message =
+        "Vercel ha limitado temporalmente las consultas. Vuelve a intentarlo más tarde.";
+    else
+      try {
+        const body = await response.json();
+        if (typeof body.error?.message === "string")
+          message = body.error.message.slice(0, 300);
+      } catch {}
     // An upstream token failure must not be confused with an expired Clerk session.
     throw new HttpError(
       [401, 403].includes(response.status) ? 502 : response.status,
@@ -116,11 +122,30 @@ async function aggregate(
   ).data;
 }
 
+const previousCache = new Map<string, { expires: number; value: unknown }>();
+async function previousAggregate(
+  projectId: string,
+  teamId: string,
+  period: Period,
+  now: Date,
+) {
+  const before = previousRange(period, now);
+  const key = `${teamId}:${projectId}:${period}:${before.until}`;
+  const hit = previousCache.get(key);
+  if (hit && hit.expires > now.getTime()) return hit.value;
+  const value = await aggregate(projectId, teamId, before);
+  for (const [stored, entry] of previousCache)
+    if (entry.expires <= now.getTime()) previousCache.delete(stored);
+  previousCache.set(key, { expires: now.getTime() + 3600000, value });
+  return value;
+}
+
 export async function getDashboard(
   teamId: string,
   period: Period,
 ): Promise<Dashboard> {
-  const range = dateRange(period);
+  const now = new Date();
+  const range = dateRange(period, now);
   const [allProjects, teams] = await Promise.all([
     listProjects(teamId),
     listTeams(),
@@ -128,10 +153,12 @@ export async function getDashboard(
   const projects = await mapConcurrent(allProjects, 4, async (project) => {
     if (!project.analyticsEnabled) return project;
     try {
-      const [total, series] = await Promise.all([
+      const [total, series, previous] = await Promise.all([
         aggregate(project.id, teamId, range),
         aggregate(project.id, teamId, range, period === 1 ? "hour" : "day"),
+        previousAggregate(project.id, teamId, period, now).catch(() => null),
       ]);
+      const earlier = Array.isArray(previous) ? previous[0] : previous;
       return {
         ...project,
         analytics: {
@@ -141,6 +168,7 @@ export async function getDashboard(
               : total,
           ),
           series: trafficSeries(series),
+          previous: optionalMetrics(earlier),
         },
       };
     } catch (error) {
@@ -204,7 +232,7 @@ export async function getLiveLogs(
   teamId: string,
 ): Promise<LogResult> {
   const issues: LogResult["issues"] = [];
-  const chunks = await mapConcurrent(projects, 6, async (project) => {
+  const chunks = await mapConcurrent(projects, 10, async (project) => {
     if (!project.deploymentId) return [];
     const logs: LogEntry[] = [];
     const controller = new AbortController();
@@ -263,14 +291,12 @@ export async function getLiveLogs(
         await reader.cancel().catch(() => {});
       }
     } catch (error) {
-      issues.push({
-        projectId: project.id,
-        message: controller.signal.aborted
-          ? "Lectura en vivo limitada a 2,5 s; puede no incluir actividad previa."
-          : error instanceof Error
-            ? error.message
-            : "Logs no disponibles.",
-      });
+      if (!controller.signal.aborted)
+        issues.push({
+          projectId: project.id,
+          message:
+            error instanceof Error ? error.message : "Logs no disponibles.",
+        });
     } finally {
       clearTimeout(timeout);
     }

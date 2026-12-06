@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
 import { AlertDialog } from "radix-ui";
 import type { DiariamenteUser } from "@/lib/types";
 import { Button } from "./ui/button";
@@ -57,11 +56,10 @@ export function DeleteUserDialog({
       <AlertDialog.Trigger asChild>
         <Button
           size="xs"
-          variant="outline"
-          className="text-destructive"
+          variant="ghost"
+          className="text-muted-foreground hover:text-danger"
           aria-label={`Eliminar a ${user.email ?? user.name}`}
         >
-          <Trash2 aria-hidden="true" />
           Eliminar
         </Button>
       </AlertDialog.Trigger>
@@ -86,7 +84,7 @@ export function DeleteUserDialog({
             se cancelará. Esta acción es irreversible.
           </AlertDialog.Description>
           {error && (
-            <p className="text-sm text-destructive" role="alert">{error}</p>
+            <p className="text-sm text-danger" role="alert">{error}</p>
           )}
           <div className="flex flex-wrap justify-end gap-2">
             <AlertDialog.Cancel asChild>

@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import type { Acquisition } from "@/lib/types";
 
 export function AcquisitionRow({ channel, label, rows, android }: {
@@ -6,21 +7,20 @@ export function AcquisitionRow({ channel, label, rows, android }: {
   rows: Acquisition["rows"];
   android: boolean;
 }) {
-  const web = rows.find((row) => row.channel === channel && row.platform === "web");
-  const app = rows.find((row) => row.channel === channel && row.platform === "android");
-  return (
-    <tr className="border-t border-border">
-      <th scope="row" className="px-4 py-3 text-left font-medium">{label}</th>
-      <td className="px-4 py-3 text-right tabular-nums">
-        <strong>{(web?.visitors ?? 0).toLocaleString("es-ES")}</strong>
-        <span className="block text-xs text-muted-foreground">{(web?.pageviews ?? 0).toLocaleString("es-ES")} páginas vistas</span>
+  const cell = (platform: "web" | "android") => {
+    const row = rows.find((item) => item.channel === channel && item.platform === platform);
+    return (
+      <td className="text-right">
+        <span className="font-medium">{formatNumber(row?.visitors ?? 0)}</span>
+        <span className="block text-xs text-muted-foreground">{formatNumber(row?.pageviews ?? 0)} páginas vistas</span>
       </td>
-      {android && (
-        <td className="px-4 py-3 text-right tabular-nums">
-          <strong>{(app?.visitors ?? 0).toLocaleString("es-ES")}</strong>
-          <span className="block text-xs text-muted-foreground">{(app?.pageviews ?? 0).toLocaleString("es-ES")} páginas vistas</span>
-        </td>
-      )}
+    );
+  };
+  return (
+    <tr>
+      <th scope="row" className="border-b px-4 py-3 text-left text-sm font-normal text-foreground">{label}</th>
+      {cell("web")}
+      {android && cell("android")}
     </tr>
   );
 }

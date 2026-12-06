@@ -14,7 +14,7 @@ Ver qué proyectos reciben tráfico y detectar errores desde una sola pantalla. 
 
 ## Brand Personality
 
-Sobria, compacta, precisa. Referencias aprobadas: Vercel y Linear. Interfaz en español con modo claro y oscuro.
+Sobria, clara, precisa. Referencias aprobadas: Stripe, Holded y Linear. Interfaz en español, clara por defecto y con modo oscuro.
 
 ## Anti-references
 
@@ -22,7 +22,8 @@ Pantallas promocionales, cifras inventadas, gráficos decorativos y estados de �
 
 ## Design Principles
 
-- Mostrar primero la información que permite decidir dónde actuar.
+- Mostrar primero lo que necesita atención y después el tráfico.
+- Enseñar cada dato una sola vez y con un único nombre.
 - Diferenciar cero actividad, datos pendientes y errores de consulta.
 - Mantener el último dato válido mientras se actualiza en segundo plano.
 - Conservar controles y tablas legibles en móvil.

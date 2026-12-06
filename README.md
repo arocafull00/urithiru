@@ -38,7 +38,7 @@ Los visitantes del resumen son la **suma de los visitantes de cada proyecto**, n
 
 ## Usuarios de los proyectos con Clerk
 
-La sección **Usuarios** (`/?view=users`) permite elegir equipo y proyecto. Detecta los proyectos desplegados en Vercel que tienen `CLERK_SECRET_KEY` en su entorno de producción. Muestra el total de cuentas, las altas en las últimas 24 horas, 7 y 30 días y una lista paginada (25 por página) con nombre, correo principal, fecha de registro, último inicio de sesión y verificación del correo. La búsqueda y el filtro de fecha se aplican en Clerk a todos los usuarios; los contadores resumen la instancia completa del proyecto seleccionado.
+La sección **Usuarios** (`/users`) permite elegir proyecto dentro del equipo seleccionado. Detecta los proyectos desplegados en Vercel que tienen `CLERK_SECRET_KEY` en su entorno de producción. Muestra el total de cuentas, las altas en las últimas 24 horas, 7 y 30 días y una lista paginada (25 por página) con nombre, correo principal, fecha de registro, último inicio de sesión y verificación del correo. La búsqueda y el filtro de fecha se aplican en Clerk a todos los usuarios; los contadores resumen la instancia completa del proyecto seleccionado.
 
 Solo se consultan instancias **de producción** (`sk_live_...`). Las variables Secret/Sensitive de Vercel son de solo escritura: permiten detectar Clerk pero no recuperar la clave ni verificar su entorno. Conecta esos proyectos configurando en Urithiru `REPLAY_CLERK_SECRET_KEY`, `INVOICER_CLERK_SECRET_KEY`, `TAREAS_CLERK_SECRET_KEY` o, en general, `NOMBRE_DEL_PROYECTO_CLERK_SECRET_KEY` (mayúsculas y guiones sustituidos por guiones bajos). DiariaMente conserva `DIARIAMENTE_CLERK_SECRET_KEY`. Las conexiones explícitas también permiten consultar proyectos alojados fuera de Vercel. Una clave de desarrollo nunca permite consultar usuarios desde esta sección.
 
@@ -63,7 +63,7 @@ Estos datos no salen de Clerk: Urithiru llama a la API de administración de Dia
 
 ## Transcriptor de TikTok, YouTube e Instagram
 
-La sección **Transcriptor** (`/?view=transcriber`) convierte un vídeo público de TikTok en texto: pega el enlace (también los cortos `vm.tiktok.com`) y pulsa Transcribir. El servidor lee la página pública del vídeo, descarga la versión de menor calidad y la envía a Whisper (`whisper-large-v3-turbo`) en Groq.
+La sección **Transcriptor** (`/transcriber`) convierte un vídeo público de TikTok en texto: pega el enlace (también los cortos `vm.tiktok.com`) y pulsa Transcribir. El servidor lee la página pública del vídeo, descarga la versión de menor calidad y la envía a Whisper (`whisper-large-v3-turbo`) en Groq.
 
 - Coste cero: usa el plan gratuito de Groq. Crea una clave en [console.groq.com/keys](https://console.groq.com/keys) y configúrala como `GROQ_API_KEY` (también en Vercel). Si se alcanza el límite gratuito, el panel lo indica.
 - Límite de 25 MB por vídeo, el máximo que acepta Groq en el plan gratuito; suficiente para la mayoría de TikToks.
@@ -88,7 +88,7 @@ La API acepta `{ "source": "youtube", "url": "…" }`, `{ "source": "instagram",
 
 ## Búsqueda de clientes
 
-La sección **Clientes** (`/?view=leads`) busca negocios locales, autónomos y particulares de Torrent y alrededores que piden públicamente ayuda con su web, con la captación de clientes o con una app o idea de software.
+La sección **Buscar clientes** (`/leads`) busca negocios locales, autónomos y particulares de Torrent y alrededores que piden públicamente ayuda con su web, con la captación de clientes o con una app o idea de software.
 
 1. Elige los municipios (por defecto Torrent y los once más cercanos) y la antigüedad de las publicaciones.
 2. Pulsa **Buscar**. Se lanzan en [Apify](https://apify.com):
@@ -139,7 +139,7 @@ Se reutiliza Whapi, sin activar planes de pago. El canal debe estar vinculado y 
 
 ## Actividad diaria de GitHub
 
-La sección **Actividad** (`/?view=activity`) guarda un resumen por día y repositorio: tipos de cambio según los prefijos de los mensajes (`feat`, `fix`, etc.), títulos, mensajes completos, horas, ramas y enlaces a los commits. Permite buscar un proyecto, consultar fechas anteriores y generar o regenerar un día manualmente. Funciona independientemente de la conexión con Vercel. La lectura y la generación manual exigen permiso de administrador de Urithiru.
+La sección **Actividad** (`/activity`) guarda un resumen por día y repositorio: tipos de cambio según los prefijos de los mensajes (`feat`, `fix`, etc.), títulos, mensajes completos, horas, ramas y enlaces a los commits. Permite buscar un proyecto, consultar fechas anteriores y generar o regenerar un día manualmente. Funciona independientemente de la conexión con Vercel. La lectura y la generación manual exigen permiso de administrador de Urithiru.
 
 El cron de `.github/workflows/daily-activity.yml` se programa **todos los días a las 20:00 en `Europe/Madrid`**, con ajuste automático de horario de verano. GitHub Actions puede ejecutarlo con retraso; el resumen cubre desde medianoche hasta el instante de la consulta. Para incluir trabajo posterior, regenera ese día. No se envía correo: el resultado se consulta en Urithiru.
 

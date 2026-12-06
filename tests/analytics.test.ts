@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   dateRange,
+  previousRange,
+  optionalMetrics,
   metrics,
   trafficSeries,
   mapConcurrent,
@@ -43,6 +45,24 @@ test("7 días abarcan siete fechas UTC, incluso junto a cambios de hora", () => 
   const range = dateRange(7, new Date("2026-10-28T18:42:00Z"));
   assert.equal(range.since, "2026-10-22T00:00:00.000Z");
   assert.equal(range.until, "2026-10-28T18:42:00.000Z");
+});
+test("el periodo anterior dura lo mismo y termina donde empieza el actual", () => {
+  const now = new Date("2026-10-28T18:42:00Z");
+  for (const period of [1, 7, 30] as const) {
+    const current = dateRange(period, now);
+    const previous = previousRange(period, now);
+    assert.equal(previous.until, current.since);
+    assert.equal(
+      Date.parse(previous.until) - Date.parse(previous.since),
+      Date.parse(current.until) - Date.parse(current.since),
+    );
+  }
+  assert.equal(optionalMetrics(null), null);
+  assert.equal(optionalMetrics({ visitors: 1 }), null);
+  assert.deepEqual(optionalMetrics({ visitors: 1, pageviews: 2 }), {
+    visitors: 1,
+    pageviews: 2,
+  });
 });
 test("24 horas agrupan 24 cubos horarios", () => {
   assert.equal(

@@ -203,9 +203,9 @@ export default function Transcriber() {
 
   return (
     <div className="space-y-5">
-      <form onSubmit={submit} className="panel p-5 space-y-3" aria-busy={busy}>
+      <form onSubmit={submit} className="max-w-3xl space-y-3" aria-busy={busy}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold">
+          <h2>
             {handle ? `Transcribir el perfil @${handle}` : `Transcribir un vídeo de ${platform}`}
           </h2>
           <Select
@@ -227,7 +227,7 @@ export default function Transcriber() {
             </SelectContent>
           </Select>
         </div>
-        <p className="text-xs text-muted-foreground mt-1">
+        <p className="text-sm text-muted-foreground">
           {SOURCES[source].hint}
           {" "}Las transcripciones se guardan en este navegador.
         </p>
@@ -287,7 +287,7 @@ export default function Transcriber() {
                   size="sm"
                   onClick={() => downloadBatch(batch)}
                 >
-                  <Download size={14} />
+                  <Download aria-hidden="true" />
                   Descargar los {batch.done} (.md)
                 </Button>
               )}
@@ -327,7 +327,7 @@ export default function Transcriber() {
           <TranscriptCard key={t.id} transcript={t} />
         ))
       ) : (
-        <div className="panel small-empty">
+        <div className="small-empty border-t">
           Aún no hay transcripciones en este navegador.
         </div>
       )}
@@ -353,10 +353,10 @@ function TranscriptCard({
     downloadFile(markdown(), transcriptFilename(t));
   }
   return (
-    <article className="panel">
-      <header className="flex flex-wrap items-start justify-between gap-3 p-5">
+    <article className="border-t pt-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-60 space-y-1">
-          <h3 className="font-medium line-clamp-2 wrap-anywhere">
+          <h3 className="line-clamp-2 text-base wrap-anywhere">
             {transcriptTitle(t)}
           </h3>
           <p className="text-xs text-muted-foreground wrap-anywhere">
@@ -366,7 +366,7 @@ function TranscriptCard({
             {t.duration != null && ` · ${t.duration} s`}
             {t.language && ` · ${t.language}`}
             {" · "}
-            {new Intl.DateTimeFormat("es", {
+            {new Intl.DateTimeFormat("es-ES", {
               dateStyle: "medium",
               timeStyle: "short",
             }).format(new Date(t.transcribedAt))}
@@ -374,16 +374,16 @@ function TranscriptCard({
         </div>
         <div className="ml-auto flex flex-wrap justify-end gap-2">
           <Button variant="outline" size="sm" onClick={() => void copy()}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
+            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {copied ? "Copiado" : "Copiar texto"}
           </Button>
           <Button variant="outline" size="sm" onClick={download}>
-            <Download size={14} />
+            <Download aria-hidden="true" />
             Descargar .md
           </Button>
           <Button variant="outline" size="sm" asChild>
             <a href={t.url} target="_blank" rel="noreferrer">
-              <ExternalLink size={14} />
+              <ExternalLink aria-hidden="true" />
               Ver en {transcriptPlatform(t)}
             </a>
           </Button>
@@ -392,15 +392,15 @@ function TranscriptCard({
             size="sm"
             onClick={() => useDashboard.getState().removeTranscript(t.id)}
           >
-            <Trash2 size={14} />
+            <Trash2 aria-hidden="true" />
             Borrar
           </Button>
         </div>
       </header>
-      <div className="border-t px-5 py-4 space-y-4">
+      <div className="mt-4 max-w-[75ch] space-y-3">
         <p
           id={textId}
-          className={`whitespace-pre-wrap wrap-anywhere text-sm leading-relaxed ${expanded ? "" : "max-h-[300px] overflow-hidden"}`}
+          className={`leading-relaxed wrap-anywhere whitespace-pre-wrap ${expanded ? "" : "max-h-[300px] overflow-hidden"}`}
         >
           {t.text || "Sin voz detectada."}
         </p>
@@ -411,7 +411,7 @@ function TranscriptCard({
           aria-controls={textId}
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
           {expanded ? "Ver menos" : "Ver transcripción completa"}
         </Button>
       </div>

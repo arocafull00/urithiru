@@ -14,7 +14,7 @@ export function Providers({
   const themed = (
     <ThemeProvider
       attribute="class"
-      defaultTheme="dark"
+      defaultTheme="light"
       enableSystem
       storageKey="centralita-theme"
     >

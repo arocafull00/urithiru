@@ -1,37 +1,24 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { PortfolioVisitorsReport } from "@/lib/portfolio-visitors";
-import type { PortfolioFunnelReport } from "@/lib/portfolio-funnel";
-import type { ClinicContacts } from "@/lib/clinic-contacts";
 import { DEFAULT_LEAD_TOWNS, type Lead, type LeadRange, type LeadScan } from "@/lib/leads";
 import type {
-  Acquisition,
-  SignupSummary,
   Dashboard,
   Session,
-  Section,
   Period,
   UsersResult,
-  ClerkProjectsResult,
   Transcript,
 } from "@/lib/types";
+
+const CACHE_LIMIT = 40;
 type State = {
   session: Session | null;
   snapshots: Record<string, Dashboard>;
-  acquisitionSnapshots: Record<string, Acquisition>;
-  visitorSnapshots: Record<string, PortfolioVisitorsReport>;
-  funnelSnapshots: Record<string, PortfolioFunnelReport>;
-  contactSnapshots: Record<string, ClinicContacts>;
-  signupSnapshots: Record<string, SignupSummary>;
+  cache: Record<string, unknown>;
   userSnapshots: Record<string, UsersResult>;
-  clerkProjects: Record<string, ClerkProjectsResult>;
   usersProject: string;
-  section: Section;
   period: Period;
   team: string;
-  project: string;
-  search: string;
   favorites: string[];
   transcripts: Transcript[];
   leads: Lead[];
@@ -47,7 +34,7 @@ type State = {
         | "patch"
         | "remember"
         | "rememberUsers"
-        | "rememberClerkProjects"
+        | "rememberCache"
         | "clear"
         | "favorite"
         | "addTranscript"
@@ -60,7 +47,7 @@ type State = {
   ) => void;
   remember: (key: string, data: Dashboard) => void;
   rememberUsers: (key: string, data: UsersResult) => void;
-  rememberClerkProjects: (key: string, data: ClerkProjectsResult) => void;
+  rememberCache: (key: string, data: unknown) => void;
   clear: () => void;
   favorite: (id: string) => void;
   addTranscript: (transcript: Transcript) => void;
@@ -72,19 +59,11 @@ type State = {
 const initial = {
   session: null,
   snapshots: {},
-  acquisitionSnapshots: {},
-  visitorSnapshots: {},
-  funnelSnapshots: {},
-  contactSnapshots: {},
-  signupSnapshots: {},
-  userSnapshots: {},
-  clerkProjects: {},
+  cache: {} as Record<string, unknown>,
+  userSnapshots: {} as Record<string, UsersResult>,
   usersProject: "",
-  section: "overview" as Section,
   period: 7 as Period,
   team: "",
-  project: "",
-  search: "",
   favorites: [] as string[],
   transcripts: [] as Transcript[],
   leads: [] as Lead[],
@@ -94,20 +73,34 @@ const initial = {
   leadRange: "m3" as LeadRange,
   leadGroups: [] as string[],
 };
+const KEPT_ON_MIGRATE = [
+  "session",
+  "usersProject",
+  "period",
+  "team",
+  "favorites",
+  "transcripts",
+  "leads",
+  "leadRejected",
+  "leadScan",
+  "leadTowns",
+  "leadRange",
+  "leadGroups",
+];
 export const useDashboard = create<State>()(
   persist(
     (set) => ({
       ...initial,
       patch: (state) => set(state),
-      rememberClerkProjects: (key, data) =>
+      rememberCache: (key, data) =>
         set((state) => {
-          if (JSON.stringify(state.clerkProjects[key]) === JSON.stringify(data))
+          if (JSON.stringify(state.cache[key]) === JSON.stringify(data))
             return state;
           return {
-            clerkProjects: Object.fromEntries([
-              ...Object.entries(state.clerkProjects)
+            cache: Object.fromEntries([
+              ...Object.entries(state.cache)
                 .filter(([k]) => k !== key)
-                .slice(-3),
+                .slice(1 - CACHE_LIMIT),
               [key, data],
             ]),
           };
@@ -152,7 +145,13 @@ export const useDashboard = create<State>()(
           // Preserve component references when only the fetch timestamp changed.
           const projects = data.projects.map((p) => {
             const old = previous?.projects.find((item) => item.id === p.id);
-            return old && JSON.stringify(old) === JSON.stringify(p) ? old : p;
+            const next =
+              p.analyticsError && !p.analytics && old?.analytics
+                ? { ...p, analytics: old.analytics }
+                : p;
+            return old && JSON.stringify(old) === JSON.stringify(next)
+              ? old
+              : next;
           });
           return {
             snapshots: Object.fromEntries([
@@ -201,19 +200,21 @@ export const useDashboard = create<State>()(
     }),
     {
       name: "centralita-v1",
-      version: 1,
+      version: 2,
+      migrate: (persisted) => {
+        const old = (persisted ?? {}) as Record<string, unknown>;
+        return Object.fromEntries(
+          KEPT_ON_MIGRATE.filter((key) => key in old).map((key) => [
+            key,
+            old[key],
+          ]),
+        );
+      },
       partialize: (state) => ({
         session: state.session,
         snapshots: state.snapshots,
-        acquisitionSnapshots: state.acquisitionSnapshots,
-        visitorSnapshots: state.visitorSnapshots,
-        funnelSnapshots: state.funnelSnapshots,
-        contactSnapshots: state.contactSnapshots,
-        signupSnapshots: state.signupSnapshots,
-        userSnapshots: state.userSnapshots,
-        clerkProjects: state.clerkProjects,
+        cache: state.cache,
         usersProject: state.usersProject,
-        section: state.section,
         period: state.period,
         team: state.team,
         favorites: state.favorites,

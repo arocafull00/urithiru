@@ -11,6 +11,11 @@ export function dateRange(period: Period, now = new Date()) {
   }
   return { since: start.toISOString(), until: now.toISOString() };
 }
+export function previousRange(period: Period, now = new Date()) {
+  const { since } = dateRange(period, now);
+  const start = new Date(Date.parse(since) * 2 - now.getTime());
+  return { since: start.toISOString(), until: since };
+}
 export function metrics(value: unknown): Metrics {
   const v = value as Record<string, unknown> | null;
   if (
@@ -22,6 +27,13 @@ export function metrics(value: unknown): Metrics {
   )
     throw new Error("Vercel ha devuelto métricas con un formato inesperado.");
   return { pageviews: v.pageviews, visitors: v.visitors };
+}
+export function optionalMetrics(value: unknown): Metrics | null {
+  try {
+    return value ? metrics(value) : null;
+  } catch {
+    return null;
+  }
 }
 export function trafficSeries(rows: unknown): TrafficPoint[] {
   if (!Array.isArray(rows))

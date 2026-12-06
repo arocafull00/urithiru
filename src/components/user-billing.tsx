@@ -3,7 +3,6 @@
 import { memo, useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { Badge } from "./ui/badge";
 import type {
   BillingAccess,
   BillingUpdate,
@@ -60,11 +59,11 @@ export const UserPlanCell = memo(function UserPlanCell({
   if (!billing) return <span className="text-muted-foreground">—</span>;
   return (
     <div className="flex flex-col items-start gap-1">
-      <Badge variant={billing.access === "expired" ? "destructive" : "outline"}>
+      <span className={billing.access === "expired" ? "font-medium text-danger" : undefined}>
         {accessLabel(billing)}
-      </Badge>
+      </span>
       {billing.clinic && (
-        <small className="text-muted-foreground">
+        <small className="text-xs text-muted-foreground">
           {billing.clinic.monthlyPriceCents === null
             ? "Sin precio"
             : `${euros(billing.clinic.monthlyPriceCents)}/mes`}{" "}
@@ -157,7 +156,7 @@ export const UserActionsCell = memo(function UserActionsCell({
             aria-label={`Precio mensual de ${billing.clinic.name} en euros`}
             placeholder="€/mes"
             inputMode="decimal"
-            className="h-6 w-20 text-xs"
+            className="h-8 w-24 text-sm"
             value={price}
             onChange={(event) => setPrice(event.target.value)}
           />
@@ -167,7 +166,7 @@ export const UserActionsCell = memo(function UserActionsCell({
         </form>
       )}
       {error && (
-        <small className="text-destructive" role="alert">
+        <small className="text-danger" role="alert">
           {error}
         </small>
       )}

@@ -79,18 +79,17 @@ export function CopyLogButton({ log }: { log: LogEntry }) {
   const Icon =
     state === "copied" ? Check : state === "error" ? CircleAlert : Copy;
   return (
-    <div className="log-copy">
+    <div className="flex flex-wrap items-center gap-3">
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
+        variant="outline"
+        size="xs"
         onClick={copy}
         disabled={state === "copying"}
-        aria-label={label}
         title={error || "Copiar el log completo"}
       >
-        <Icon size={14} />
-        <span className="log-copy-label">{label}</span>
+        <Icon aria-hidden="true" />
+        {label}
       </Button>
       <span className="sr-only" role="status">
         {state === "copied"
@@ -100,7 +99,7 @@ export function CopyLogButton({ log }: { log: LogEntry }) {
             : ""}
       </span>
       {state === "error" && (
-        <small className="log-copy-error" role="alert">
+        <small className="text-xs text-danger" role="alert">
           {error}
         </small>
       )}

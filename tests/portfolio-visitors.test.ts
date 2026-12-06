@@ -22,9 +22,9 @@ test("visitor response rejects missing totals and preserves cached report until 
   assert.ok(portfolioVisitorsSchema.safeParse(report).success);
   assert.equal(portfolioVisitorsSchema.safeParse({ ...report, totals: {} }).success, false);
   assert.equal(portfolioVisitorsSchema.safeParse({ ...report, totals: { ...report.totals, visitors: -1 } }).success, false);
-  useDashboard.getState().patch({ visitorSnapshots: { test: report } });
-  assert.equal(useDashboard.getState().visitorSnapshots.test, report);
+  useDashboard.getState().rememberCache("test", report);
+  assert.equal(useDashboard.getState().cache.test, report);
   await clearPrivateCache();
-  assert.deepEqual(useDashboard.getState().visitorSnapshots, {});
+  assert.deepEqual(useDashboard.getState().cache, {});
   assert.equal(storage.get("centralita-v1"), undefined);
 });

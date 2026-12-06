@@ -74,6 +74,22 @@ test("la caché no vuelve a notificar al recordar el mismo snapshot y conserva l
     useDashboard.getState().snapshots["user1:team1:7"].projects[0],
     previousProject,
   );
+  const analytics = { pageviews: 5, visitors: 3, series: [], previous: null };
+  state.remember("user1:team1:7", {
+    ...snapshot,
+    projects: [{ ...snapshot.projects[0], analytics }],
+  });
+  state.remember("user1:team1:7", {
+    ...snapshot,
+    projects: [{ ...snapshot.projects[0], analyticsError: "límite" }],
+  });
+  const kept = useDashboard.getState().snapshots["user1:team1:7"].projects[0];
+  assert.deepEqual(
+    kept.analytics,
+    analytics,
+    "una lectura fallida conserva las últimas métricas",
+  );
+  assert.equal(kept.analyticsError, "límite");
   for (let i = 0; i < 6; i++)
     state.remember(`user${i}:team1:7`, { ...snapshot, fetchedAt: String(i) });
   assert.equal(Object.keys(useDashboard.getState().snapshots).length, 4);
@@ -119,16 +135,45 @@ test("la caché no vuelve a notificar al recordar el mismo snapshot y conserva l
     useDashboard.getState().userSnapshots["other-user:/api/users"],
     undefined,
   );
-  state.rememberClerkProjects("user1:team1", {
+  assert.equal(
+    JSON.parse(storage.get("centralita-v1") ?? "{}").state.userSnapshots,
+    undefined,
+    "los usuarios de los proyectos no se guardan en el dispositivo",
+  );
+  state.rememberCache("user1:/api/users/projects", {
     projects: [users.project],
     issues: [],
   });
+  updates = 0;
+  const stop = useDashboard.subscribe(() => updates++);
+  state.rememberCache("user1:/api/users/projects", {
+    projects: [users.project],
+    issues: [],
+  });
+  stop();
+  assert.equal(updates, 0);
+  for (let i = 0; i < 45; i++) state.rememberCache(`user1:/api/x?${i}`, i);
+  assert.equal(Object.keys(useDashboard.getState().cache).length, 40);
   state.patch({ usersProject: users.project.id });
   await clearPrivateCache();
-  assert.deepEqual(useDashboard.getState().clerkProjects, {});
+  assert.deepEqual(useDashboard.getState().cache, {});
   assert.equal(useDashboard.getState().usersProject, "");
   assert.deepEqual(useDashboard.getState().userSnapshots, {});
   assert.deepEqual(useDashboard.getState().snapshots, {});
   assert.equal(useDashboard.getState().session, null);
   assert.equal(storage.size, 0);
+});
+test("la caché antigua se descarta al migrar y se conservan las preferencias", async () => {
+  const { useDashboard } = await import("../src/stores/dashboard");
+  const migrated = useDashboard.persist.getOptions().migrate?.(
+    {
+      favorites: ["prj_1"],
+      period: 30,
+      userSnapshots: { a: { users: [{ email: "persona@example.test" }] } },
+      visitorSnapshots: { b: {} },
+      section: "overview",
+    },
+    0,
+  );
+  assert.deepEqual(migrated, { period: 30, favorites: ["prj_1"] });
 });

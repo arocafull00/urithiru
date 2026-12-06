@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import type { SignupSummary } from "@/lib/types";
 
 export function SignupChannelRow({ channel, label, rows }: {
@@ -6,17 +7,14 @@ export function SignupChannelRow({ channel, label, rows }: {
   rows: SignupSummary["rows"];
 }) {
   const matching = rows.filter((row) => row.channel === channel);
-  const total = matching.reduce((sum, row) => sum + row.signups, 0);
-  const web = matching.filter((row) => row.platform === "web").reduce((sum, row) => sum + row.signups, 0);
-  const android = matching.filter((row) => row.platform === "android").reduce((sum, row) => sum + row.signups, 0);
-  const landing = matching.filter((row) => row.landingHost).reduce((sum, row) => sum + row.signups, 0);
+  const sum = (items: typeof matching) => formatNumber(items.reduce((total, row) => total + row.signups, 0));
   return (
-    <tr className="border-t border-border">
-      <th scope="row" className="px-4 py-3 text-left font-medium">{label}</th>
-      <td className="px-4 py-3 font-semibold tabular-nums">{total.toLocaleString("es-ES")}</td>
-      <td className="px-4 py-3 tabular-nums">{web.toLocaleString("es-ES")}</td>
-      <td className="px-4 py-3 tabular-nums">{android.toLocaleString("es-ES")}</td>
-      <td className="px-4 py-3 tabular-nums">{landing.toLocaleString("es-ES")}</td>
+    <tr>
+      <th scope="row" className="border-b px-4 py-3 text-left text-sm font-normal text-foreground">{label}</th>
+      <td className="text-right font-medium">{sum(matching)}</td>
+      <td className="text-right">{sum(matching.filter((row) => row.platform === "web"))}</td>
+      <td className="text-right">{sum(matching.filter((row) => row.platform === "android"))}</td>
+      <td className="text-right">{sum(matching.filter((row) => row.landingHost))}</td>
     </tr>
   );
 }

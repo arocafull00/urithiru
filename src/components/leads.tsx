@@ -189,9 +189,8 @@ export default function Leads() {
 
   return (
     <div className="space-y-5">
-      <form onSubmit={start} className="panel p-5 space-y-4" aria-busy={busy}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold">Buscar clientes</h2>
+      <form onSubmit={start} className="space-y-4" aria-busy={busy}>
+        <div className="flex flex-wrap items-center gap-3">
           <Select
             value={range}
             disabled={busy}
@@ -217,10 +216,10 @@ export default function Leads() {
                 aria-pressed={towns.includes(town)}
                 onClick={() => toggleTown(town)}
                 className={cn(
-                  "rounded-md border px-2.5 py-1 text-xs transition-colors disabled:opacity-50",
+                  "h-8 rounded-lg border px-3 text-sm disabled:opacity-50",
                   towns.includes(town)
-                    ? "border-primary bg-primary/10 text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "border-primary bg-primary-soft text-link"
+                    : "border-input text-secondary-foreground hover:bg-muted",
                 )}
               >
                 {town}
@@ -229,23 +228,23 @@ export default function Leads() {
           </div>
         </fieldset>
         <label className="block space-y-1.5">
-          <span className="text-xs text-muted-foreground">Grupos públicos de Facebook, uno por línea</span>
+          <span className="text-sm font-medium">Grupos públicos de Facebook, uno por línea</span>
           <textarea
             value={groupText}
             onChange={(e) => setGroupText(e.target.value)}
             disabled={busy}
             rows={2}
             placeholder="https://www.facebook.com/groups/…"
-            className="w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="block w-full max-w-2xl rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" className="btn-glow" disabled={busy || !towns.length}>
+          <Button type="submit" disabled={busy || !towns.length}>
             {starting ? "Iniciando…" : scan ? "Buscando…" : "Buscar"}
           </Button>
           <span className="text-xs text-muted-foreground" aria-live="polite">
             {scan
-              ? `Búsqueda en curso desde las ${new Date(scan.startedAt).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}. Suele tardar unos minutos.`
+              ? `Búsqueda en curso desde las ${new Date(scan.startedAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}. Suele tardar unos minutos.`
               : classifying
                 ? `Filtrando con IA ${Math.min(classifying.done, classifying.total)} de ${classifying.total}…`
                 : `${towns.length} municipios · ${towns.length * 3} búsquedas en Google`}
@@ -272,7 +271,7 @@ export default function Leads() {
         </div>
         {notice && <p className="text-sm">{notice}</p>}
         {error && (
-          <div className="notice notice-error mb-0" role="alert">
+          <div className="notice notice-error mb-0 max-w-2xl" role="alert">
             {error}
           </div>
         )}
@@ -296,13 +295,13 @@ export default function Leads() {
       </div>
 
       {visible.length ? (
-        <ul className="panel divide-y">
+        <ul className="m-0 list-none divide-y border-b p-0">
           {visible.map((lead) => (
             <LeadRow key={lead.id} lead={lead} />
           ))}
         </ul>
       ) : (
-        <div className="panel small-empty">
+        <div className="small-empty">
           {tab === "nuevo" ? "Sin clientes potenciales nuevos." : "Nada por aquí."}
         </div>
       )}
@@ -318,15 +317,15 @@ function LeadRow({ lead }: { lead: Lead }) {
     lead.who,
     lead.town,
     lead.group ?? lead.site,
-    new Intl.DateTimeFormat("es", { dateStyle: "medium" }).format(new Date(date)),
+    new Intl.DateTimeFormat("es-ES", { dateStyle: "medium" }).format(new Date(date)),
   ].filter(Boolean);
   return (
-    <li className="flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-4">
+    <li className="flex flex-wrap items-start gap-x-6 gap-y-3 py-4">
       <div className="min-w-0 flex-1 basis-72 space-y-1">
         <div className="flex items-baseline gap-2">
           {lead.score != null && (
             <span
-              className={cn("text-xs font-semibold tabular-nums", lead.score >= 4 ? "text-primary" : "text-muted-foreground")}
+              className={cn("text-xs font-semibold tabular-nums", lead.score >= 4 ? "text-link" : "text-muted-foreground")}
               title="Prioridad según la IA"
             >
               {lead.score}/5
@@ -344,7 +343,7 @@ function LeadRow({ lead }: { lead: Lead }) {
         <Button variant="outline" size="sm" asChild>
           <a href={lead.url} target="_blank" rel="noreferrer">
             Abrir
-            <ExternalLink size={14} />
+            <ExternalLink aria-hidden="true" />
           </a>
         </Button>
         {lead.status === "nuevo" ? (

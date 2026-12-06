@@ -1,15 +1,4 @@
 export type Period = 1 | 7 | 30;
-export type Section =
-  | "overview"
-  | "projects"
-  | "users"
-  | "activity"
-  | "transcriber"
-  | "leads"
-  | "effects"
-  | "logs"
-  | "errors"
-  | "settings";
 export type TranscriptSource = "tiktok" | "youtube" | "instagram";
 export type Transcript = {
   // Older cached TikTok transcripts have no source or title.
@@ -28,7 +17,10 @@ export type Transcript = {
 };
 export type Metrics = { pageviews: number; visitors: number };
 export type TrafficPoint = Metrics & { timestamp: string };
-export type Analytics = Metrics & { series: TrafficPoint[] };
+export type Analytics = Metrics & {
+  series: TrafficPoint[];
+  previous?: Metrics | null;
+};
 export type Project = {
   id: string;
   name: string;
