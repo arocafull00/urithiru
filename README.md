@@ -15,7 +15,7 @@ Para otro entorno, copia `.env.example` a `.env.local` y configura:
 
 | Variable                                                | Uso                                                                                                                                                           |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Aplicación Clerk propia. Las claves actuales son de desarrollo y la aplicación debe reclamarse en Clerk antes de preparar producción.                         |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Aplicación Clerk propia. En local, claves de desarrollo; en producción (`panel.adrianrocafulldev.es`), las de la instancia de producción. Preview usa las de desarrollo.                         |
 | `ADMIN_EMAILS`                                          | Correos verificados autorizados, separados por comas. La instalación local autoriza al propietario de la cuenta activa de Vercel.                             |
 | `ADMIN_USER_IDS`                                        | Alternativa o complemento: IDs exactos de usuarios Clerk autorizados. Sin ninguna lista configurada, se rechaza el acceso.                                    |
 | `VERCEL_TOKEN`                                          | Token con acceso de lectura a tus proyectos y sus analytics/logs. Para producción crea uno específico en Vercel; la credencial local de la CLI puede caducar. |
@@ -195,10 +195,10 @@ Sin estas variables, Urithiru funciona con la API en vivo y no necesita una base
 
 Usuarios, contactos de clínicas y leads no se exponen. Tampoco hay herramientas que escriban.
 
-Cada URL del servidor debe estar registrada como servidor MCP en la instancia de Clerk (Dashboard → MCP servers, o `configure_mcp_server` del conector de Clerk). Eso activa el claim `aud` y el registro de clientes por CIMD. Ya están registradas `https://urithiru-psi.vercel.app/mcp` y `http://localhost:3018/mcp`. `APP_URL` debe ser la URL con la que Claude llega al servidor: el recurso OAuth es `${APP_URL}/mcp`.
+Cada URL del servidor debe estar registrada como servidor MCP en la instancia de Clerk (Dashboard → MCP servers, o `configure_mcp_server` del conector de Clerk). Eso activa el claim `aud` y el registro de clientes por CIMD. Están registradas `https://panel.adrianrocafulldev.es/mcp` en la instancia de producción y `http://localhost:3018/mcp` en la de desarrollo. `APP_URL` debe ser la URL con la que Claude llega al servidor: el recurso OAuth es `${APP_URL}/mcp`.
 
-- **Claude Code:** `claude mcp add --scope user --transport http urithiru https://urithiru-psi.vercel.app/mcp` y después `claude mcp login urithiru`.
-- **claude.ai y Claude Desktop:** en **Ajustes → Conectores → Añadir conector personalizado**, usa `https://urithiru-psi.vercel.app/mcp`.
+- **Claude Code:** `claude mcp add --scope user --transport http urithiru https://panel.adrianrocafulldev.es/mcp` y después `claude mcp login urithiru`.
+- **claude.ai y Claude Desktop:** en **Ajustes → Conectores → Añadir conector personalizado**, usa `https://panel.adrianrocafulldev.es/mcp`.
 
 ## Sesión, caché y PWA
 
@@ -227,7 +227,7 @@ node --env-file=.env.local --conditions=react-server --import tsx scripts/smoke.
 
 ## Desplegar en Vercel
 
-Importa este directorio como proyecto Next.js con pnpm. Reclama la aplicación Clerk y configura una instancia de producción con su dominio, claves y métodos de acceso. Copia las variables del ejemplo al entorno de producción con un token específico de Vercel y la lista de administradores. No subas `.env.local`. Comprueba que un visitante anónimo recibe 401 de `/api/dashboard` y una cuenta no autorizada recibe 403 antes de usarlo.
+Producción está en `https://panel.adrianrocafulldev.es` (DNS en Cloudflare, con los CNAME de Vercel y Clerk sin proxy). Las claves de producción de Clerk solo funcionan en ese dominio; `urithiru-psi.vercel.app` ya no sirve para iniciar sesión. El acceso con Google necesita credenciales propias de Google en la instancia de producción de Clerk. Copia las variables del ejemplo al entorno de producción con un token específico de Vercel y la lista de administradores. No subas `.env.local`. Comprueba que un visitante anónimo recibe 401 de `/api/dashboard` y una cuenta no autorizada recibe 403 antes de usarlo.
 
 Es una herramienta interna: incluye `noindex`, no publica información de los proyectos en el sitemap y no necesita indexación en Search Console.
 
