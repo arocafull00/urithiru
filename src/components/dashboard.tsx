@@ -72,6 +72,9 @@ const TrafficChart = dynamic(() => import("./traffic-chart"), {
 const PortfolioVisitors = dynamic(() => import("./portfolio-visitors"), {
   loading: () => <Skeleton className="h-72 w-full" />,
 });
+const PortfolioFunnel = dynamic(() => import("./portfolio-funnel"), {
+  loading: () => <Skeleton className="h-72 w-full" />,
+});
 const ClinicContacts = dynamic(() => import("./clinic-contacts"), {
   loading: () => <Skeleton className="h-40 w-full" />,
 });
@@ -439,7 +442,7 @@ function Workspace({
         mutateAll((key) => {
           if (!Array.isArray(key) || key[1] !== session.userId) return false;
           const [path, query] = String(key[0]).split("?");
-          if (!["/api/acquisition", "/api/signup-acquisition", "/api/analytics", "/api/portfolio-visitors", "/api/logs"].includes(path)) return false;
+          if (!["/api/acquisition", "/api/signup-acquisition", "/api/analytics", "/api/portfolio-visitors", "/api/portfolio-funnel", "/api/logs"].includes(path)) return false;
           const params = new URLSearchParams(query);
           return params.get("team") === team &&
             params.get("period") === String(period) &&
@@ -785,6 +788,7 @@ function Overview({
       {!project && <UsagePanel team={team} userId={session.userId} />}
       {project ? (
         <>
+        {isPortfolioProject(project) && <PortfolioFunnel project={project} team={team} period={period} userId={session.userId} />}
         {isPortfolioProject(project) && <PortfolioVisitors project={project} team={team} period={period} userId={session.userId} />}
         {isClinicProject(project) && project.analytics && <ClinicContacts project={project} team={team} period={period} userId={session.userId} />}
         <ProjectDetails

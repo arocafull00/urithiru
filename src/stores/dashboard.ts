@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { PortfolioVisitorsReport } from "@/lib/portfolio-visitors";
+import type { PortfolioFunnelReport } from "@/lib/portfolio-funnel";
 import type { ClinicContacts } from "@/lib/clinic-contacts";
 import { DEFAULT_LEAD_TOWNS, type Lead, type LeadRange, type LeadScan } from "@/lib/leads";
 import type {
@@ -20,6 +21,7 @@ type State = {
   snapshots: Record<string, Dashboard>;
   acquisitionSnapshots: Record<string, Acquisition>;
   visitorSnapshots: Record<string, PortfolioVisitorsReport>;
+  funnelSnapshots: Record<string, PortfolioFunnelReport>;
   contactSnapshots: Record<string, ClinicContacts>;
   signupSnapshots: Record<string, SignupSummary>;
   userSnapshots: Record<string, UsersResult>;
@@ -72,6 +74,7 @@ const initial = {
   snapshots: {},
   acquisitionSnapshots: {},
   visitorSnapshots: {},
+  funnelSnapshots: {},
   contactSnapshots: {},
   signupSnapshots: {},
   userSnapshots: {},
@@ -204,6 +207,7 @@ export const useDashboard = create<State>()(
         snapshots: state.snapshots,
         acquisitionSnapshots: state.acquisitionSnapshots,
         visitorSnapshots: state.visitorSnapshots,
+        funnelSnapshots: state.funnelSnapshots,
         contactSnapshots: state.contactSnapshots,
         signupSnapshots: state.signupSnapshots,
         userSnapshots: state.userSnapshots,
