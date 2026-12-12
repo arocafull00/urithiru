@@ -33,6 +33,16 @@ const names = [
   "Stat Cards",
   "Brush Reveal",
   "Scatter Outro",
+  "UI World",
+  "App Backdrop",
+  "Digital Zoom",
+  "Phone Mockup",
+  "Checklist",
+  "Chart Grow",
+  "Doodle Boil",
+  "Glass Type",
+  "Hand Showcase",
+  "Comment CTA",
 ];
 
 export const effects: Effect[] = names.map((name, i) => ({
