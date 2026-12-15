@@ -101,7 +101,7 @@ test("la caché no vuelve a notificar al recordar el mismo snapshot y conserva l
   const users = {
     project: {
       id: "diariamente",
-      name: "DiariaMente",
+      name: "Diariamente",
       domain: null,
       connected: true,
       billing: true,

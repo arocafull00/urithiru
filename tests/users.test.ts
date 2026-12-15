@@ -62,7 +62,7 @@ test("usuarios: solo detecta la clave de Clerk del entorno de producción", () =
   );
 });
 
-test("usuarios: la facturación de DiariaMente no se aplica a otros proyectos", () => {
+test("usuarios: la facturación de Diariamente no se aplica a otros proyectos", () => {
   assert.equal(clerkProjectSettings("replay").name, "rePlay");
   assert.equal(
     clerkProjectSettings("replay").secretKeyVariable,

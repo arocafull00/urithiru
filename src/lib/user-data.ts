@@ -25,7 +25,7 @@ export function clerkProjectSettings(name: string) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const billing = ["diariamente", "diariamente-web"].includes(slug);
   return {
-    name: billing ? "DiariaMente" : slug === "replay" ? "rePlay" : name,
+    name: billing ? "Diariamente" : slug === "replay" ? "rePlay" : name,
     billing,
     secretKeyVariable: billing
       ? "DIARIAMENTE_CLERK_SECRET_KEY"

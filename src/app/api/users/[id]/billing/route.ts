@@ -19,7 +19,7 @@ export async function PATCH(
     if (!project.billing)
       throw new HttpError(
         400,
-        "La gestión de planes solo está disponible para DiariaMente.",
+        "La gestión de planes solo está disponible para Diariamente.",
       );
     const { id } = await params;
     if (!/^user_[A-Za-z0-9]+$/.test(id))
