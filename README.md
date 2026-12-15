@@ -31,6 +31,7 @@ Las credenciales de Vercel y Neon nunca se envían al cliente. Toda API privada 
 - Tabla buscable con favoritos, ordenación y enlaces al proyecto en Vercel.
 - Detalle por páginas, fuentes, países y dispositivos.
 - Lectura global de logs y filtro de errores de Vercel, Sentry y Supabase, con filtro por fuente y mensajes de cobertura parcial.
+- Uso y límites de Vercel, Neon y Scaleway. De Scaleway muestra el consumo de Serverless Jobs frente al tramo gratuito y el gasto del mes frente a la alerta de 2 €; necesita `SCALEWAY_SECRET_KEY` (clave de una aplicación IAM con solo `BillingReadOnly`) y `SCALEWAY_ORGANIZATION_ID`.
 - Tema claro/oscuro, diseño adaptable y PWA instalable.
 - Sesión de visualización y hasta cuatro lecturas de inicio persistidas con Zustand; actualización en segundo plano. Los proyectos sin cambios conservan sus referencias para evitar renderizados innecesarios.
 

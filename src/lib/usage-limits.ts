@@ -3,10 +3,10 @@ export type UsageMeter = {
   label: string;
   used: number;
   limit: number;
-  unit: "count" | "bytes" | "hours";
+  unit: "count" | "bytes" | "hours" | "eur";
 };
 export type UsageProvider = {
-  provider: "vercel" | "neon";
+  provider: "vercel" | "neon" | "scaleway";
   name: string;
   plan: string | null;
   periodLabel: string;
@@ -113,7 +113,55 @@ export function summarizeNeon(project: NeonProject): UsageMeter[] {
   ];
 }
 
+export const SCALEWAY_LIMITS = {
+  jobsCpuSeconds: 200_000,
+  jobsMemoryGbSeconds: 400_000,
+  monthlyBudget: 2,
+};
+
+export type ScalewayConsumption = {
+  value: { units: number | string; nanos: number };
+  unit: string;
+  billed_quantity: string;
+};
+export function summarizeScaleway(items: ScalewayConsumption[]): UsageMeter[] {
+  const quantity = (unit: string) =>
+    items
+      .filter((item) => item.unit === unit)
+      .reduce((n, item) => n + Number(item.billed_quantity), 0);
+  const spent = items.reduce(
+    (n, item) => n + Number(item.value.units) + item.value.nanos / 1e9,
+    0,
+  );
+  const l = SCALEWAY_LIMITS;
+  return [
+    {
+      id: "jobs-cpu",
+      label: "Serverless Jobs · CPU (vCPU·s)",
+      used: quantity("vcpu_s"),
+      limit: l.jobsCpuSeconds,
+      unit: "count",
+    },
+    {
+      id: "jobs-memory",
+      label: "Serverless Jobs · memoria (GB·s)",
+      used: quantity("gb_s"),
+      limit: l.jobsMemoryGbSeconds,
+      unit: "count",
+    },
+    {
+      id: "spend",
+      label: "Gasto del mes",
+      used: Math.max(0, Math.round(spent * 100) / 100),
+      limit: l.monthlyBudget,
+      unit: "eur",
+    },
+  ];
+}
+
 export function formatUsage(value: number, unit: UsageMeter["unit"]) {
+  if (unit === "eur")
+    return value.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
   if (unit === "bytes") {
     if (value >= GB) return `${(value / GB).toFixed(value >= 10 * GB ? 0 : 1)} GB`;
     return `${Math.round(value / 1024 ** 2)} MB`;

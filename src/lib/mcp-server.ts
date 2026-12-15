@@ -180,8 +180,8 @@ export function registerTools(server: McpServer) {
 
   tool(
     "uso",
-    "Uso de Vercel",
-    "Consumo del plan de Vercel del equipo frente a sus límites.",
+    "Uso y gasto",
+    "Consumo de Vercel, Neon y Scaleway frente a sus límites, y gasto del mes en Scaleway.",
     z.object({ equipo }),
     ({ equipo }) => getUsage(team(equipo)),
   );

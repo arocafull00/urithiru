@@ -3,8 +3,10 @@ import { vercelFetch } from "./vercel";
 import { mapConcurrent } from "./analytics";
 import {
   summarizeNeon,
+  summarizeScaleway,
   summarizeVercel,
   type NeonProject,
+  type ScalewayConsumption,
   type UsageProvider,
   type UsageResult,
 } from "./usage-limits";
@@ -137,7 +139,60 @@ async function neonUsage(): Promise<UsageProvider[]> {
   }
 }
 
+async function scalewayUsage(): Promise<UsageProvider> {
+  const base: UsageProvider = {
+    provider: "scaleway",
+    name: "Scaleway",
+    plan: null,
+    periodLabel: "Este mes · tramo gratuito y alerta de 2 €",
+    meters: [],
+    error: null,
+    dashboardUrl: "https://console.scaleway.com/billing/consumption",
+  };
+  const key = process.env.SCALEWAY_SECRET_KEY;
+  const organization = process.env.SCALEWAY_ORGANIZATION_ID;
+  if (!key || !organization)
+    return {
+      ...base,
+      error:
+        "Configura SCALEWAY_SECRET_KEY y SCALEWAY_ORGANIZATION_ID en el servidor para ver el gasto de Scaleway.",
+    };
+  try {
+    const url = new URL("https://api.scaleway.com/billing/v2beta1/consumptions");
+    url.searchParams.set("organization_id", organization);
+    url.searchParams.set("billing_period", new Date().toISOString().slice(0, 7));
+    url.searchParams.set("page_size", "100");
+    const response = await fetch(url, {
+      headers: { "X-Auth-Token": key, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok)
+      throw new Error(
+        typeof body.message === "string"
+          ? body.message.slice(0, 300)
+          : `Scaleway no está disponible (${response.status}).`,
+      );
+    if (!Array.isArray(body.consumptions))
+      throw new Error("Scaleway ha devuelto un consumo no válido.");
+    return {
+      ...base,
+      meters: summarizeScaleway(body.consumptions as ScalewayConsumption[]),
+    };
+  } catch (error) {
+    return { ...base, error: message(error, "Gasto de Scaleway no disponible.") };
+  }
+}
+
 export async function getUsage(teamId: string): Promise<UsageResult> {
-  const [vercel, neon] = await Promise.all([vercelUsage(teamId), neonUsage()]);
-  return { providers: [vercel, ...neon], fetchedAt: new Date().toISOString() };
+  const [vercel, neon, scaleway] = await Promise.all([
+    vercelUsage(teamId),
+    neonUsage(),
+    scalewayUsage(),
+  ]);
+  return {
+    providers: [vercel, ...neon, scaleway],
+    fetchedAt: new Date().toISOString(),
+  };
 }
