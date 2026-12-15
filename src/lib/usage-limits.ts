@@ -25,7 +25,7 @@ export const VERCEL_HOBBY_LIMITS = {
   edgeRequests: 1_000_000,
   dataTransfer: 100 * GB,
   invocations: 1_000_000,
-  functionGbHours: 100,
+  functionGbHours: 360,
 };
 // Neon Free plan limits per project and month.
 export const NEON_FREE_LIMITS = {
@@ -69,7 +69,7 @@ export function summarizeVercel(days: VercelDay[]): UsageMeter[] {
     },
     {
       id: "function-gb-hours",
-      label: "Ejecución de funciones (GB-h)",
+      label: "Memoria de funciones (GB-h)",
       used:
         sum("function_execution_successful_gb_hours") +
         sum("function_execution_error_gb_hours") +
