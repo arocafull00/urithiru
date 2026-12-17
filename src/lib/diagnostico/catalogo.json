@@ -1,0 +1,605 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "redes",
+      "area": "captacion",
+      "metric": "embudo",
+      "symptom": "Publico en redes pero no me llega ningún cliente",
+      "keywords": ["instagram", "facebook", "tiktok", "publicaciones", "seguidores", "redes sociales"],
+      "questions": [
+        "De las últimas consultas válidas, ¿cuántas llegaron por redes y cuántas compraron?",
+        "¿Falta alcance o las visitas llegan y nadie pide información?"
+      ],
+      "freeAction": "Registra canal, consulta y venta en las próximas diez conversaciones.",
+      "options": {
+        "basic": "Configuro la medición por canal y una llamada a la acción.",
+        "professional": "Conecto las consultas con su origen y su estado comercial.",
+        "premium": "Integro campañas, ventas y margen para comparar canales."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Marketing y captación" }
+    },
+    {
+      "id": "contenidos",
+      "area": "captacion",
+      "metric": "tiempo",
+      "symptom": "No sé qué publicar y lo dejo a medias",
+      "keywords": ["publicar", "posts", "reels", "vídeos", "calendario de contenidos", "ideas"],
+      "questions": [
+        "¿En qué paso se atasca la publicación y cuántas horas lleva?",
+        "Si hubiera borradores listos, ¿quién podría aprobarlos?"
+      ],
+      "freeAction": "Anota cinco preguntas de clientes y responde una en vídeo.",
+      "options": {
+        "basic": "Creo plantillas y un calendario con responsables.",
+        "professional": "Convierto preguntas seleccionadas en borradores para revisar.",
+        "premium": "Conecto revisión, calendario y resultados con el flujo del equipo."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Marketing y captación" }
+    },
+    {
+      "id": "origen",
+      "area": "captacion",
+      "metric": "observacion",
+      "symptom": "No sé de dónde vienen mis clientes",
+      "keywords": ["canal", "cómo me conocieron", "publicidad", "anuncios", "atribución"],
+      "questions": [
+        "¿En cuántas ventas del mes conoces el canal de origen?",
+        "¿Qué decisión cambiarías si lo supieras?"
+      ],
+      "freeAction": "Pregunta cómo te conocieron en las próximas diez ventas.",
+      "options": {
+        "basic": "Configuro un campo de origen con opciones comunes.",
+        "professional": "Registro el canal al reservar y lo vinculo a la venta.",
+        "premium": "Cruzo campañas, costes y ventas para comparar el margen."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Marketing y captación" }
+    },
+    {
+      "id": "buscar-oportunidades",
+      "area": "captacion",
+      "metric": "tiempo",
+      "symptom": "Pierdo horas buscando licitaciones u oportunidades de negocio",
+      "keywords": ["licitaciones", "concursos públicos", "contratos públicos", "clientes nuevos", "prospección"],
+      "questions": [
+        "¿Cuántas fuentes revisáis y cuántas horas a la semana os lleva?",
+        "De lo que revisáis, ¿cuánto acaba siendo una oportunidad que merece la pena estudiar?"
+      ],
+      "freeAction": "Escribe los criterios con los que descartas una oportunidad.",
+      "options": {
+        "basic": "Configuro alertas en las fuentes y una hoja de criterios de descarte.",
+        "professional": "Recopilo las oportunidades nuevas y las filtro con vuestros criterios para revisarlas.",
+        "premium": "Integro búsqueda, análisis de la documentación y decisión con historial por oportunidad."
+      },
+      "caseSlugs": ["circulantis-licitaciones", "circulantis-viabilidad"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Marketing y captación" }
+    },
+    {
+      "id": "preguntas",
+      "area": "atencion",
+      "metric": "tiempo",
+      "symptom": "Respondo siempre las mismas preguntas por WhatsApp",
+      "keywords": ["whatsapp", "dudas frecuentes", "preguntas frecuentes", "respuestas rápidas", "chatbot"],
+      "questions": [
+        "¿Cuántas consultas repites y cuánto tardas en cada una?",
+        "¿Cuáles necesitan interpretación o datos privados?"
+      ],
+      "freeAction": "Guarda una respuesta rápida para la duda más frecuente.",
+      "options": {
+        "basic": "Configuro respuestas y etiquetas por tipo de duda.",
+        "professional": "Preparo respuestas a partir de información aprobada para que las revises.",
+        "premium": "Integro canales, historial y derivación a una persona."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Atención al cliente" }
+    },
+    {
+      "id": "mensajes",
+      "area": "atencion",
+      "metric": "embudo",
+      "symptom": "Se me escapan mensajes y contesto tarde",
+      "keywords": ["whatsapp", "correo", "email", "bandeja de entrada", "responder tarde", "mensajes perdidos"],
+      "questions": [
+        "¿Cuántas consultas válidas se quedan sin respuesta en un día laborable?",
+        "¿Se pierden por falta de responsable o por exceso de trabajo?"
+      ],
+      "freeAction": "Asigna una persona a revisar las conversaciones pendientes al cierre.",
+      "options": {
+        "basic": "Configuro etiquetas, turnos y una cola de pendientes.",
+        "professional": "Asigno cada consulta y activo avisos por retraso.",
+        "premium": "Unifico canales y reparto de carga con seguimiento de tiempos."
+      },
+      "caseSlugs": ["comunica-con-autoridad"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Atención al cliente" }
+    },
+    {
+      "id": "fuera-horario",
+      "area": "atencion",
+      "metric": "embudo",
+      "symptom": "Fuera de horario no atiende nadie",
+      "keywords": ["noche", "fin de semana", "festivos", "mensaje de ausencia", "atención 24 horas"],
+      "questions": [
+        "¿Cuántas peticiones entran fuera de horario y cuántas se recuperan al abrir?",
+        "¿Bastaría con recoger la solicitud y confirmar cuándo llamaréis?"
+      ],
+      "freeAction": "Indica el horario y el siguiente paso en el mensaje de ausencia.",
+      "options": {
+        "basic": "Configuro un formulario de recogida de solicitudes.",
+        "professional": "Conecto el formulario con la agenda y la cola de llamadas.",
+        "premium": "Integro reservas, cambios y traspaso al equipo según disponibilidad."
+      },
+      "caseSlugs": ["comunica-con-autoridad"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Atención al cliente" }
+    },
+    {
+      "id": "repeticion",
+      "area": "fidelizacion",
+      "metric": "retencion",
+      "symptom": "Los clientes vienen una vez y no vuelven",
+      "keywords": ["recurrencia", "volver", "revisiones", "clientes perdidos", "retención"],
+      "questions": [
+        "Entre quienes ya debían volver, ¿cuántos han vuelto?",
+        "¿Hay una razón real para repetir y un plazo normal de retorno?"
+      ],
+      "freeAction": "Lista las últimas diez revisiones vencidas y comprueba su estado.",
+      "options": {
+        "basic": "Configuro fechas de próxima revisión y una lista de pendientes.",
+        "professional": "Activo recordatorios autorizados que se detienen al reservar.",
+        "premium": "Integro revisiones, reservas e historial por tipo de cliente."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Fidelización y experiencia" }
+    },
+    {
+      "id": "entre-visitas",
+      "area": "fidelizacion",
+      "metric": "observacion",
+      "symptom": "No sé cómo está mi cliente entre una visita y la siguiente",
+      "keywords": ["seguimiento", "pacientes", "alumnos", "evolución", "entre sesiones"],
+      "questions": [
+        "¿Qué información os falta antes de la siguiente visita?",
+        "¿Quién revisará las respuestas y qué hará con ellas?"
+      ],
+      "freeAction": "Define una pregunta útil para preparar la siguiente cita.",
+      "options": {
+        "basic": "Configuro un registro breve y una rutina de revisión.",
+        "professional": "Programo solicitudes y organizo respuestas en un entorno adecuado.",
+        "premium": "Creo un espacio privado con evolución y seguimiento profesional."
+      },
+      "caseSlugs": ["21-dias-diariamente"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Fidelización y experiencia" }
+    },
+    {
+      "id": "premios",
+      "area": "fidelizacion",
+      "metric": "retencion",
+      "symptom": "No tengo forma de premiar a los que repiten",
+      "keywords": ["fidelización", "bonos", "puntos", "descuentos", "tarjeta de cliente"],
+      "questions": [
+        "¿Cuándo debería producirse una segunda compra y con qué margen?",
+        "¿El incentivo premiaría compras que ya ocurren?"
+      ],
+      "freeAction": "Compara la frecuencia de compra de dos grupos del mismo periodo.",
+      "options": {
+        "basic": "Configuro el control de bonos y sus condiciones.",
+        "professional": "Conecto compras y saldo con avisos autorizados.",
+        "premium": "Integro programa, canjes y análisis de rentabilidad."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Fidelización y experiencia" }
+    },
+    {
+      "id": "citas",
+      "area": "conversion",
+      "metric": "tiempo",
+      "symptom": "Pierdo tiempo dando citas por teléfono",
+      "keywords": ["agenda", "reservas", "teléfono", "llamadas", "calendario", "cita online"],
+      "questions": [
+        "¿Cuántos mensajes o llamadas hacen falta para cerrar una cita?",
+        "¿Qué casos necesitan confirmar sala, recursos o profesional?"
+      ],
+      "freeAction": "Agrupa horarios disponibles y prueba a ofrecer dos opciones.",
+      "options": {
+        "basic": "Configuro una agenda con reglas de disponibilidad.",
+        "professional": "Conecto reservas, confirmación y cambios al calendario.",
+        "premium": "Coordino profesionales, espacios, bonos y cobro en un solo flujo."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Ventas y reservas" }
+    },
+    {
+      "id": "ausencias",
+      "area": "conversion",
+      "metric": "embudo",
+      "symptom": "Me dejan plantado o cancelan a última hora",
+      "keywords": ["no presentados", "cancelaciones", "plantones", "recordatorios", "lista de espera"],
+      "questions": [
+        "¿Cuántos huecos quedan vacíos tras intentar cubrir las bajas?",
+        "¿Qué parte se debe a olvidos y cuál a cancelaciones inevitables?"
+      ],
+      "freeAction": "Anota hora del aviso y si pudiste cubrir el hueco.",
+      "options": {
+        "basic": "Configuro confirmación y un enlace de cancelación.",
+        "professional": "Activo avisos y ofertas de huecos a la lista de espera.",
+        "premium": "Integro señales, cambios, excepciones y ocupación por profesional."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Ventas y reservas" }
+    },
+    {
+      "id": "preparar-presupuestos",
+      "area": "conversion",
+      "metric": "tiempo",
+      "symptom": "Tardo demasiado en preparar cada presupuesto",
+      "keywords": ["cotizaciones", "ofertas", "mediciones", "partidas", "plantilla de presupuesto"],
+      "questions": [
+        "¿Cuántos presupuestos preparáis al mes y cuánto se tarda en cada uno?",
+        "¿Qué parte se calcula siempre igual y qué parte exige visitar o medir?"
+      ],
+      "freeAction": "Guarda tu último presupuesto como plantilla con las partidas más habituales.",
+      "options": {
+        "basic": "Preparo plantillas con partidas, precios y condiciones reutilizables.",
+        "professional": "Calculo partidas y totales a partir de los datos de la visita para que los revises.",
+        "premium": "Integro cálculo, envío, firma del cliente y traspaso al trabajo."
+      },
+      "caseSlugs": ["rocafull-instalaciones"],
+      "toolSlugs": ["pactalo"],
+      "legacy": { "branch": "Externas", "category": "Ventas y reservas" }
+    },
+    {
+      "id": "presupuestos",
+      "area": "conversion",
+      "metric": "embudo",
+      "symptom": "Mando presupuestos y nunca sé si contestan",
+      "keywords": ["seguimiento", "ofertas", "propuestas", "cotizaciones", "sin respuesta"],
+      "questions": [
+        "De los presupuestos enviados hace suficiente tiempo, ¿cuántos tienen respuesta?",
+        "¿El retraso está en preparar, aprobar, enviar o hacer seguimiento?"
+      ],
+      "freeAction": "Pon responsable y fecha de siguiente contacto a cada presupuesto abierto.",
+      "options": {
+        "basic": "Configuro estados, plantillas y tareas de seguimiento.",
+        "professional": "Programo seguimiento hasta que haya respuesta, aceptación o baja.",
+        "premium": "Integro creación, aprobación, firma y traspaso a operaciones."
+      },
+      "caseSlugs": ["comunica-con-autoridad"],
+      "toolSlugs": ["pactalo"],
+      "legacy": { "branch": "Externas", "category": "Ventas y reservas" }
+    },
+    {
+      "id": "pedir-resenas",
+      "area": "fidelizacion",
+      "metric": "observacion",
+      "symptom": "Tengo pocas reseñas en Google aunque la gente sale contenta",
+      "keywords": ["google", "opiniones", "valoraciones", "reputación", "estrellas"],
+      "questions": [
+        "¿A cuántos clientes atendidos les pedís una reseña?",
+        "¿En qué momento se puede pedir sin interrumpir el servicio?"
+      ],
+      "freeAction": "Incluye el enlace de reseña en el cierre habitual para todos.",
+      "options": {
+        "basic": "Configuro enlace, QR y texto de solicitud.",
+        "professional": "Conecto el fin del servicio con una petición sin duplicados.",
+        "premium": "Centralizo las solicitudes y su evolución por sede."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Reputación y reseñas" }
+    },
+    {
+      "id": "responder-resenas",
+      "area": "atencion",
+      "metric": "tiempo",
+      "symptom": "Me cuesta contestar las reseñas, sobre todo las malas",
+      "keywords": ["google", "opiniones negativas", "quejas", "reputación", "valoraciones"],
+      "questions": [
+        "¿Cuántas reseñas se quedan pendientes y cuánto cuesta responder?",
+        "¿Qué casos deben pasar directamente al responsable?"
+      ],
+      "freeAction": "Define quién revisa y quién aprueba una respuesta delicada.",
+      "options": {
+        "basic": "Configuro avisos y modelos de respuesta.",
+        "professional": "Preparo borradores que requieren aprobación.",
+        "premium": "Centralizo sedes, responsables y motivos de queja."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Externas", "category": "Reputación y reseñas" }
+    },
+    {
+      "id": "facturas",
+      "area": "administracion",
+      "metric": "tiempo",
+      "symptom": "Paso las facturas a mano a una hoja de cálculo",
+      "keywords": ["hoja de cálculo", "excel", "contabilidad", "introducir datos", "proveedores", "gastos"],
+      "questions": [
+        "¿Cuántas facturas recibís al mes y cuántos minutos dedicáis a cada una?",
+        "Si mañana llegaran leídas, ¿seguirían esperando validación o documentos?"
+      ],
+      "freeAction": "Cronometra diez facturas separando captura, revisión y correcciones.",
+      "options": {
+        "basic": "Configuro una plantilla de importación y validación por lotes.",
+        "professional": "Recojo facturas, extraigo campos y dejo excepciones para revisión antes de importar.",
+        "premium": "Integro recepción multicanal, portal, duplicados y seguimiento de documentación."
+      },
+      "caseSlugs": ["triple-a-gestion"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Documentos y facturas" }
+    },
+    {
+      "id": "documentos",
+      "area": "administracion",
+      "metric": "tiempo",
+      "symptom": "Pierdo tiempo pidiendo documentos a mis clientes",
+      "keywords": ["papeles", "documentación", "asesoría", "reclamar documentos", "clientes"],
+      "questions": [
+        "¿A cuántos clientes hay que reclamar documentación y cuántas veces?",
+        "¿Saben exactamente qué falta y cómo entregarlo?"
+      ],
+      "freeAction": "Envía una única lista con estado y fecha para cada documento.",
+      "options": {
+        "basic": "Configuro listas por trámite y mensajes reutilizables.",
+        "professional": "Automatizo recordatorios que paran al completar la entrega.",
+        "premium": "Integro un portal con estado, revisión y conexión al expediente."
+      },
+      "caseSlugs": ["triple-a-gestion"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Documentos y facturas" }
+    },
+    {
+      "id": "archivo",
+      "area": "administracion",
+      "metric": "tiempo",
+      "symptom": "No encuentro un documento cuando lo necesito",
+      "keywords": ["carpetas", "buscar archivos", "drive", "papeles", "orden", "expedientes"],
+      "questions": [
+        "¿Cuántas búsquedas difíciles hay por semana y cuánto duran?",
+        "¿El documento falta, está duplicado o tiene otro nombre?"
+      ],
+      "freeAction": "Prueba una única convención de nombres con diez archivos.",
+      "options": {
+        "basic": "Organizo carpetas, nombres y reglas de acceso.",
+        "professional": "Clasifico las entradas y envío dudas a revisión.",
+        "premium": "Integro búsqueda y trazabilidad respetando los permisos del archivo."
+      },
+      "caseSlugs": ["triple-a-gestion"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Documentos y facturas" }
+    },
+    {
+      "id": "prioridades",
+      "area": "equipo",
+      "metric": "observacion",
+      "symptom": "Mi día es apagar fuegos y no sé qué toca",
+      "keywords": ["urgencias", "caos", "organización", "tareas pendientes", "planificación"],
+      "questions": [
+        "¿Qué trabajo venció esta semana y dónde esperaba?",
+        "¿Faltaba información, una aprobación o una persona disponible?"
+      ],
+      "freeAction": "Revisa los trabajos abiertos y asigna una próxima acción a cada uno.",
+      "options": {
+        "basic": "Configuro una cola de trabajo por responsable.",
+        "professional": "Activo avisos de bloqueo y un resumen de vencimientos.",
+        "premium": "Integro carga, capacidad y planificación entre equipos."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Operaciones y agenda" }
+    },
+    {
+      "id": "repetitivas",
+      "area": "servicio",
+      "metric": "tiempo",
+      "symptom": "Repito las mismas tareas cada semana",
+      "keywords": ["tareas manuales", "copiar y pegar", "informes", "procesos", "rutina"],
+      "questions": [
+        "¿Qué pasos repetiste en los últimos tres trabajos y cuánto duraron?",
+        "¿Qué excepciones exigen criterio profesional?"
+      ],
+      "freeAction": "Documenta un caso normal y otro excepcional.",
+      "options": {
+        "basic": "Preparo una plantilla con comprobaciones.",
+        "professional": "Automatizo los pasos estables y dejo las excepciones para revisión.",
+        "premium": "Integro el flujo completo con historial, validación y seguimiento."
+      },
+      "caseSlugs": ["21-dias-informes", "rocafull-instalaciones"],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Operaciones y agenda" }
+    },
+    {
+      "id": "equipo-chat",
+      "area": "equipo",
+      "metric": "errores",
+      "symptom": "Todo va por WhatsApp y se pierde información",
+      "keywords": ["whatsapp", "grupos", "encargos", "tareas", "comunicación interna"],
+      "questions": [
+        "¿Cuántos encargos se olvidaron o duplicaron el último mes?",
+        "¿Quién confirma que ha recibido la tarea?"
+      ],
+      "freeAction": "Cierra cada encargo con un responsable y una fecha.",
+      "options": {
+        "basic": "Configuro un tablero de tareas compartido.",
+        "professional": "Convierto los encargos seleccionados en tareas con avisos.",
+        "premium": "Conecto tareas, expedientes y seguimiento por equipo."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Comunicación del equipo" }
+    },
+    {
+      "id": "formacion",
+      "area": "equipo",
+      "metric": "tiempo",
+      "symptom": "Repito lo mismo a cada empleado",
+      "keywords": ["manual", "onboarding", "empleados nuevos", "procedimientos", "explicar"],
+      "questions": [
+        "¿Qué explicación repites más y cuántas veces al mes?",
+        "¿La respuesta existe y se encuentra fácilmente?"
+      ],
+      "freeAction": "Graba una demostración breve del paso más repetido sin datos de clientes.",
+      "options": {
+        "basic": "Organizo un manual breve con ejemplos.",
+        "professional": "Integro búsqueda y acceso por tarea a procedimientos revisados.",
+        "premium": "Creo un entorno de formación por puesto con versiones y seguimiento."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Comunicación del equipo" }
+    },
+    {
+      "id": "turnos",
+      "area": "equipo",
+      "metric": "tiempo",
+      "symptom": "Llevar fichajes, turnos y vacaciones es un lío",
+      "keywords": ["horarios", "cuadrante", "fichaje", "vacaciones", "control horario"],
+      "questions": [
+        "¿Cuánto lleva cuadrar turnos y resolver cambios?",
+        "¿Los retrasos vienen de las solicitudes o de las aprobaciones?"
+      ],
+      "freeAction": "Centraliza las solicitudes pendientes en una sola lista.",
+      "options": {
+        "basic": "Configuro un cuadrante y un circuito de aprobación.",
+        "professional": "Sincronizo las solicitudes aprobadas con el calendario.",
+        "premium": "Integro turnos, cobertura y ausencias con los sistemas actuales."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Equipo y RRHH" }
+    },
+    {
+      "id": "contratacion",
+      "area": "equipo",
+      "metric": "embudo",
+      "symptom": "Contratar me quita muchísimo tiempo",
+      "keywords": ["selección", "candidatos", "currículums", "entrevistas", "ofertas de empleo"],
+      "questions": [
+        "¿Cuántas candidaturas pasan a entrevista, oferta e incorporación?",
+        "¿En qué fase se acumula la espera y quién decide?"
+      ],
+      "freeAction": "Cuenta entradas y salidas por fase en la última vacante.",
+      "options": {
+        "basic": "Configuro etapas y criterios de revisión humana.",
+        "professional": "Automatizo agenda y comunicaciones tras cada decisión del equipo.",
+        "premium": "Integro vacantes, revisión humana e incorporación con responsables."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Equipo y RRHH" }
+    },
+    {
+      "id": "roturas",
+      "area": "servicio",
+      "metric": "errores",
+      "symptom": "Me quedo sin producto sin darme cuenta",
+      "keywords": ["stock", "inventario", "existencias", "almacén", "agotado"],
+      "questions": [
+        "¿Cuántos pedidos se cancelaron realmente por falta de existencias?",
+        "¿Falla el recuento o el plazo de reposición?"
+      ],
+      "freeAction": "Revisa mínimos y plazos de tus cinco referencias principales.",
+      "options": {
+        "basic": "Configuro mínimos y control de entradas y salidas.",
+        "professional": "Activo alertas y preparo pedidos para aprobación.",
+        "premium": "Conecto inventario, ventas y compras por almacén."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Stock y pedidos" }
+    },
+    {
+      "id": "compras",
+      "area": "servicio",
+      "metric": "errores",
+      "symptom": "Hago los pedidos a proveedores a ojo",
+      "keywords": ["proveedores", "pedidos", "reposición", "inventario", "caducidad"],
+      "questions": [
+        "¿Cuánto coste dejaron las compras urgentes o el producto caducado?",
+        "¿Los datos reflejan estacionalidad y plazos del proveedor?"
+      ],
+      "freeAction": "Revisa consumo y plazo de entrega antes del siguiente pedido.",
+      "options": {
+        "basic": "Configuro una hoja de reposición por proveedor.",
+        "professional": "Genero propuestas de pedido para revisar.",
+        "premium": "Integro previsiones, aprobaciones y recepción de mercancías."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Stock y pedidos" }
+    },
+    {
+      "id": "margen",
+      "area": "administracion",
+      "metric": "observacion",
+      "symptom": "No sé si gano o pierdo dinero hasta que me lo dice el gestor",
+      "keywords": ["rentabilidad", "beneficio", "costes", "números", "gestor"],
+      "questions": [
+        "¿Qué decisión aplazas por desconocer el margen?",
+        "¿Qué costes quedan fuera del cálculo actual?"
+      ],
+      "freeAction": "Revisa ventas y costes directos de un trabajo cerrado.",
+      "options": {
+        "basic": "Configuro una plantilla de margen por trabajo.",
+        "professional": "Consolido ventas y costes en un informe periódico.",
+        "premium": "Integro márgenes por servicio y alertas de desviación."
+      },
+      "caseSlugs": [],
+      "toolSlugs": ["habla-con-tu-excel"],
+      "legacy": { "branch": "Internas", "category": "Datos e informes" }
+    },
+    {
+      "id": "cobros",
+      "area": "administracion",
+      "metric": "observacion",
+      "symptom": "Me cuesta cobrar y acabo persiguiendo facturas",
+      "keywords": ["impagos", "morosos", "facturas vencidas", "reclamar pagos", "tesorería"],
+      "questions": [
+        "¿Cuánto importe tienes vencido sin cobrar y desde cuándo?",
+        "¿Se retrasa por falta de aviso, por desacuerdo con la factura o por falta de liquidez del cliente?"
+      ],
+      "freeAction": "Revisa las facturas vencidas y fija una fecha de reclamación para cada una.",
+      "options": {
+        "basic": "Configuro un listado de vencimientos y plantillas de recordatorio.",
+        "professional": "Activo recordatorios de cobro que se detienen al registrar el pago.",
+        "premium": "Integro facturación, conciliación bancaria y seguimiento de impagos por cliente."
+      },
+      "caseSlugs": [],
+      "toolSlugs": [],
+      "legacy": { "branch": "Internas", "category": "Documentos y facturas" }
+    },
+    {
+      "id": "datos",
+      "area": "administracion",
+      "metric": "tiempo",
+      "symptom": "Tengo datos en mil sitios y no los cruzo",
+      "keywords": ["excel", "informes", "cuadro de mando", "dashboard", "hojas de cálculo", "cruzar datos"],
+      "questions": [
+        "¿Qué informe exige juntar datos y cuánto tarda cada actualización?",
+        "¿Qué identificador permite unir los registros sin duplicados?"
+      ],
+      "freeAction": "Comprueba una muestra de diez registros entre dos fuentes.",
+      "options": {
+        "basic": "Configuro una plantilla de conciliación.",
+        "professional": "Sincronizo fuentes y marco discrepancias para revisión.",
+        "premium": "Integro informes, trazabilidad y accesos por función."
+      },
+      "caseSlugs": [],
+      "toolSlugs": ["habla-con-tu-excel"],
+      "legacy": { "branch": "Internas", "category": "Datos e informes" }
+    }
+  ]
+}

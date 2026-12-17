@@ -6,8 +6,10 @@ import useSWR, { SWRConfig, useSWRConfig } from "swr";
 import { SignIn, UserButton, useClerk, useUser } from "@clerk/nextjs";
 import {
   Captions,
+  ClipboardCheck,
   Clapperboard,
   FolderKanban,
+  Inbox,
   GitCommitHorizontal,
   LayoutDashboard,
   Menu,
@@ -38,6 +40,7 @@ type NavItem = { href: string; name: string; icon: LucideIcon };
 const MAIN: NavItem[] = [
   { href: "/", name: "Resumen", icon: LayoutDashboard },
   { href: "/projects", name: "Proyectos", icon: FolderKanban },
+  { href: "/requests", name: "Solicitudes", icon: Inbox },
   { href: "/users", name: "Usuarios", icon: UsersIcon },
   { href: "/logs", name: "Logs", icon: Terminal },
   { href: "/activity", name: "Actividad", icon: GitCommitHorizontal },
@@ -45,6 +48,7 @@ const MAIN: NavItem[] = [
 const TOOLS: NavItem[] = [
   { href: "/transcriber", name: "Transcriptor", icon: Captions },
   { href: "/leads", name: "Buscar clientes", icon: Radar },
+  { href: "/diagnostics", name: "Diagnóstico", icon: ClipboardCheck },
   { href: "/effects", name: "Efectos", icon: Clapperboard },
 ];
 const SETTINGS: NavItem = {
@@ -369,12 +373,12 @@ function Workspace({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh border-r lg:block">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)] print:block">
+      <aside className="sticky top-0 hidden h-dvh border-r lg:block print:hidden">
         <Sidebar session={session} />
       </aside>
       <div className="min-w-0">
-        <div className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-3 lg:hidden">
+        <div className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-3 lg:hidden print:hidden">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Abrir navegación">
@@ -390,7 +394,7 @@ function Workspace({
         </div>
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-16 sm:px-8 lg:pt-8"
+          className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-16 sm:px-8 lg:pt-8 print:max-w-none print:p-0"
         >
           {sessionError && (
             <Notice error>
