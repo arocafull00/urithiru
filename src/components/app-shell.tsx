@@ -6,7 +6,6 @@ import useSWR, { SWRConfig, useSWRConfig } from "swr";
 import { SignIn, UserButton, useClerk, useUser } from "@clerk/nextjs";
 import {
   Captions,
-  ClipboardCheck,
   Clapperboard,
   FolderKanban,
   Inbox,
@@ -48,7 +47,6 @@ const MAIN: NavItem[] = [
 const TOOLS: NavItem[] = [
   { href: "/transcriber", name: "Transcriptor", icon: Captions },
   { href: "/leads", name: "Buscar clientes", icon: Radar },
-  { href: "/diagnostics", name: "Diagnóstico", icon: ClipboardCheck },
   { href: "/effects", name: "Efectos", icon: Clapperboard },
 ];
 const SETTINGS: NavItem = {
@@ -373,12 +371,12 @@ function Workspace({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)] print:block">
-      <aside className="sticky top-0 hidden h-dvh border-r lg:block print:hidden">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh border-r lg:block">
         <Sidebar session={session} />
       </aside>
       <div className="min-w-0">
-        <div className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-3 lg:hidden print:hidden">
+        <div className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background px-3 lg:hidden">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Abrir navegación">
@@ -394,7 +392,7 @@ function Workspace({
         </div>
         <main
           id="main-content"
-          className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-16 sm:px-8 lg:pt-8 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-[1280px] px-4 pt-6 pb-16 sm:px-8 lg:pt-8"
         >
           {sessionError && (
             <Notice error>
