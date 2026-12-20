@@ -41,6 +41,7 @@ test("Sentry: cuenta eventos de la ventana, incluidos issues resueltos", async (
   t.after(() => { process.env = old; });
   t.mock.method(globalThis, "fetch", async (input: string | URL | Request) => {
     const url = new URL(String(input));
+    if (url.pathname.endsWith("/issues/")) return Response.json([]);
     assert.equal(url.searchParams.get("dataset"), "errors");
     assert.equal(url.searchParams.get("start"), since.toISOString());
     assert.equal(url.searchParams.get("end"), until.toISOString());

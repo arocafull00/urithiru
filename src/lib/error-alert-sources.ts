@@ -2,7 +2,7 @@ import "server-only";
 import { mapConcurrent } from "./analytics";
 import { database } from "./db";
 import { ERROR_THRESHOLD, type ErrorCount } from "./error-alerts-data";
-import { getSentryErrorCounts, sentryConfigured } from "./sentry";
+import { getSentryErrorCounts, getSentryNewIssueCounts, sentryConfigured } from "./sentry";
 import { getSupabaseLogs, supabaseConfigured } from "./supabase";
 import { isError } from "./sources";
 import type { Project } from "./types";
@@ -63,7 +63,8 @@ export async function collectErrorCounts(projects: Project[], since: Date, until
   // Failure in one project/source must not hide a spike in another.
   const tasks = [
     ...vercelProjects.map((project) => ({ name: `Vercel/${project.name}`, run: () => vercelCounts([project], since, until) })),
-    ...(sentryConfigured() ? [{ name: "Sentry", run: () => getSentryErrorCounts(projects, since, until) }] : []),
+    ...(sentryConfigured() ? [{ name: "Sentry", run: () => getSentryErrorCounts(projects, since, until) },
+      { name: "Sentry/nuevos", run: () => getSentryNewIssueCounts(projects, since, until) }] : []),
     ...(supabaseConfigured() ? [{ name: "Supabase", run: async () => {
       const result = await getSupabaseLogs(projects, "", 1, true, { since, until });
       issues.push(...result.issues.map((issue) => `Supabase/${issue.projectId}: ${issue.message}`));

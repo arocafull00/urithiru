@@ -27,6 +27,26 @@ export async function getSentryErrorCounts(projects: Project[], since: Date, unt
   });
 }
 
+export async function getSentryNewIssueCounts(projects: Project[], since: Date, until: Date): Promise<ErrorCount[]> {
+  const org = encodeURIComponent(process.env.SENTRY_ORG!);
+  const params = new URLSearchParams({ start: since.toISOString(), end: until.toISOString(), limit: "100", project: "-1",
+    query: `is:unresolved level:[error,fatal] firstSeen:>=${since.toISOString()}` });
+  const issues = await sentryFetch(`/api/0/organizations/${org}/issues/?${params}`);
+  if (!Array.isArray(issues)) throw new Error("Sentry: errores nuevos desconocidos.");
+  const map = parseProjectMap(process.env.SENTRY_PROJECTS);
+  const groups = new Map<string, ErrorCount>();
+  for (const issue of issues) {
+    const slug = String((issue.project as { slug?: string } | undefined)?.slug ?? "");
+    if (!slug) continue;
+    const owner = ownerOf({ key: slug, name: slug }, projects, map, "sentry");
+    const group = groups.get(owner.id) ?? { source: "sentry" as const, projectId: owner.id, projectName: owner.name, count: 0, fresh: true };
+    group.count++;
+    group.atLeast = issues.length >= 100;
+    groups.set(owner.id, group);
+  }
+  return [...groups.values()];
+}
+
 export async function getSentryEvent(issueId: string) {
   if (!/^\d+$/.test(issueId))
     throw new HttpError(400, "Issue de Sentry no válido.");

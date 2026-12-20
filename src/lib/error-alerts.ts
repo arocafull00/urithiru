@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { database } from "./db";
 import { collectErrorCounts } from "./error-alert-sources";
-import { alertMessage, exceedsThreshold, ERROR_COOLDOWN_MINUTES, ERROR_WINDOW_MINUTES, vercelAlertProjects } from "./error-alerts-data";
+import { alertKey, alertMessage, exceedsThreshold, ERROR_COOLDOWN_MINUTES, ERROR_WINDOW_MINUTES, vercelAlertProjects } from "./error-alerts-data";
 import { HttpError } from "./http";
 import { listProjects } from "./vercel";
 
@@ -36,8 +36,8 @@ export async function runErrorAlerts({ test = false, dryRun = false } = {}) {
   const spikes = result.counts.filter(exceedsThreshold);
   if (dryRun) return { dryRun: true, spikes, issues: result.issues, checked: result.counts.length };
   const messages = test ? [{ key: "test", count: 0,
-    message: "✅ Urithiru: prueba de alertas por WhatsApp. Te avisaré cuando un proyecto y fuente registren 10 o más errores en 15 minutos, con un máximo de un aviso por hora para cada uno." }] :
-    spikes.map((count) => ({ key: `${count.source}:${count.projectId}`, count: count.count, message: alertMessage(count, process.env.APP_URL!) }));
+    message: "✅ Urithiru: prueba de alertas por WhatsApp. Te avisaré cuando aparezca un error nuevo en Sentry o cuando un proyecto y fuente registren 10 o más errores en 15 minutos, con un máximo de un aviso por hora para cada uno." }] :
+    spikes.map((count) => ({ key: alertKey(count), count: count.count, message: alertMessage(count, process.env.APP_URL!) }));
   let sent = 0, suppressed = 0;
   const failures: string[] = [];
   for (const item of messages) {

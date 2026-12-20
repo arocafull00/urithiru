@@ -6,6 +6,7 @@ export type ErrorCount = {
   projectName: string;
   count: number;
   atLeast?: boolean;
+  fresh?: boolean;
 };
 
 export const ERROR_WINDOW_MINUTES = 15;
@@ -23,6 +24,14 @@ export function vercelAlertProjects<T extends { id: string }>(projects: T[], now
 export function alertMessage(count: ErrorCount, appUrl: string) {
   const url = new URL("/", appUrl);
   url.searchParams.set("view", "errors");
+  if (count.fresh) return [
+    "🆕 Urithiru: error nuevo",
+    `Proyecto: ${count.projectName}`,
+    `Fuente: ${count.source}`,
+    `${count.atLeast ? "Al menos " : ""}${count.count} ${count.count === 1 ? "error nuevo" : "errores nuevos"} en los últimos ${ERROR_WINDOW_MINUTES} minutos.`,
+    `Avisos limitados a uno por hora para este proyecto y fuente.`,
+    url.toString(),
+  ].join("\n");
   // Do not send exception messages, user data or request paths to WhatsApp.
   return [
     "⚠️ Urithiru: muchos errores",
@@ -34,6 +43,10 @@ export function alertMessage(count: ErrorCount, appUrl: string) {
   ].join("\n");
 }
 
+export function alertKey(count: ErrorCount) {
+  return `${count.source}${count.fresh ? "-new" : ""}:${count.projectId}`;
+}
+
 export function exceedsThreshold(count: ErrorCount) {
-  return Number.isFinite(count.count) && count.count >= ERROR_THRESHOLD;
+  return Number.isFinite(count.count) && count.count >= (count.fresh ? 1 : ERROR_THRESHOLD);
 }
