@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Skeleton } from "./ui/skeleton";
+import { WhatsAppAlertsState } from "./whatsapp-alerts";
 
 function Section({
   id,
@@ -283,6 +284,20 @@ export function Settings() {
               <code>https://de.sentry.io</code>).
             </p>
             {pairing}
+          </Connection>
+          <Connection
+            name="WhatsApp de alertas"
+            description="Avisa por WhatsApp de errores nuevos en Sentry y de picos de errores. Si se desconecta, te escribe por correo."
+            action={<WhatsAppAlertsState />}
+          >
+            <p>
+              Configura <code>ERROR_ALERT_WHAPI_TOKEN</code> con el token del
+              canal de Whapi, <code>ERROR_ALERT_WHATSAPP_TO</code> y{" "}
+              <code>ERROR_ALERT_CRON_SECRET</code>. Para el aviso por correo,{" "}
+              <code>ERROR_ALERT_RESEND_API_KEY</code>,{" "}
+              <code>ERROR_ALERT_EMAIL_FROM</code> y{" "}
+              <code>ERROR_ALERT_EMAIL_TO</code>.
+            </p>
           </Connection>
           <Connection
             name="Supabase"

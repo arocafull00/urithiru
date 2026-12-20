@@ -64,6 +64,14 @@ async function watchWhatsAppChannel(sql: ReturnType<typeof database>, state: "ok
   await sql`UPDATE urithiru_error_alerts SET status = ${sent ? "sent" : "failed"} WHERE alert_key = 'whatsapp-channel'`;
 }
 
+export type WhatsAppAlertsStatus = { state: "ok" | "down" | "unknown" | "unconfigured"; email: boolean };
+
+export async function whatsAppAlertsStatus(): Promise<WhatsAppAlertsStatus> {
+  if (!process.env.ERROR_ALERT_WHAPI_TOKEN || !process.env.ERROR_ALERT_WHATSAPP_TO)
+    return { state: "unconfigured", email: emailConfigured() };
+  return { state: await whatsAppChannelState(), email: emailConfigured() };
+}
+
 export async function runErrorAlerts({ test = false, dryRun = false, testEmail = false } = {}) {
   if (!process.env.ERROR_ALERT_WHAPI_TOKEN || !/^\+?[1-9]\d{8,14}$/.test(process.env.ERROR_ALERT_WHATSAPP_TO ?? "") ||
     !process.env.DATABASE_URL || !process.env.VERCEL_TEAM_ID || !process.env.APP_URL?.startsWith("https://"))

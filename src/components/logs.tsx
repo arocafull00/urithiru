@@ -19,6 +19,7 @@ import { SearchInput } from "./projects";
 import { SegmentedControl } from "./segmented-control";
 import { Status } from "./status";
 import { TablePagination, usePagination } from "./table-pagination";
+import { WhatsAppAlertsNotice } from "./whatsapp-alerts";
 import { Button } from "./ui/button";
 import {
   Select,
@@ -85,6 +86,7 @@ export function LogsPage() {
           </>
         )}
       </PageHeader>
+      <WhatsAppAlertsNotice />
       {session.vercel ? (
         <LogsView
           projects={data?.projects ?? []}
