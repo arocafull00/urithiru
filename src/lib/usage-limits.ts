@@ -3,10 +3,10 @@ export type UsageMeter = {
   label: string;
   used: number;
   limit: number;
-  unit: "count" | "bytes" | "hours" | "eur";
+  unit: "count" | "bytes" | "hours" | "eur" | "usd";
 };
 export type UsageProvider = {
-  provider: "vercel" | "neon" | "scaleway";
+  provider: "vercel" | "neon" | "scaleway" | "anthropic";
   name: string;
   plan: string | null;
   periodLabel: string;
@@ -159,9 +159,47 @@ export function summarizeScaleway(items: ScalewayConsumption[]): UsageMeter[] {
   ];
 }
 
+export type AnthropicCostRow = { modelo: string | null; coste: number };
+const modelName = (model: string | null) => {
+  if (!model) return "Otros";
+  const [family, ...version] = model.replace(/^claude-/, "").split("-");
+  return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${version.join(".")}`.trim();
+};
+export function summarizeAnthropic(
+  rows: AnthropicCostRow[],
+  budget: number,
+): UsageMeter[] {
+  const byModel = new Map<string, number>();
+  for (const row of rows) {
+    const name = modelName(row.modelo);
+    byModel.set(name, (byModel.get(name) ?? 0) + row.coste);
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const models = [...byModel].sort((a, b) => b[1] - a[1]);
+  return [
+    {
+      id: "spend",
+      label: "Gasto del mes",
+      used: round(models.reduce((n, [, spent]) => n + spent, 0)),
+      limit: budget,
+      unit: "usd",
+    },
+    ...models.map(([name, spent]) => ({
+      id: `model:${name}`,
+      label: name,
+      used: round(spent),
+      limit: budget,
+      unit: "usd" as const,
+    })),
+  ];
+}
+
 export function formatUsage(value: number, unit: UsageMeter["unit"]) {
-  if (unit === "eur")
-    return value.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+  if (unit === "eur" || unit === "usd")
+    return value.toLocaleString("es-ES", {
+      style: "currency",
+      currency: unit === "eur" ? "EUR" : "USD",
+    });
   if (unit === "bytes") {
     if (value >= GB) return `${(value / GB).toFixed(value >= 10 * GB ? 0 : 1)} GB`;
     return `${Math.round(value / 1024 ** 2)} MB`;

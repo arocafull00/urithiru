@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   formatUsage,
+  summarizeAnthropic,
   summarizeNeon,
   summarizeVercel,
 } from "../src/lib/usage-limits";
@@ -39,4 +40,26 @@ test("formatea unidades legibles", () => {
   assert.equal(formatUsage(100 * 1024 ** 3, "bytes"), "100 GB");
   assert.equal(formatUsage(5.3 * 1024 ** 3, "bytes"), "5.3 GB");
   assert.equal(formatUsage(1_000_000, "count"), "1 M");
+});
+
+test("suma el gasto de Claude por modelo", () => {
+  const meters = summarizeAnthropic(
+    [
+      { modelo: "claude-haiku-5-5", coste: 0.705 },
+      { modelo: "claude-opus-5-5", coste: 2.9 },
+      { modelo: null, coste: 0.01 },
+    ],
+    100,
+  );
+  assert.deepEqual(
+    meters.map((m) => [m.label, m.used]),
+    [
+      ["Gasto del mes", 3.62],
+      ["Opus 5.5", 2.9],
+      ["Haiku 5.5", 0.71],
+      ["Otros", 0.01],
+    ],
+  );
+  assert.equal(meters[0].limit, 100);
+  assert.equal(formatUsage(3.62, "usd").replace(/\s/g, " "), "3,62 US$");
 });

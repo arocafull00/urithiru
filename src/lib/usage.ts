@@ -2,9 +2,11 @@ import "server-only";
 import { vercelFetch } from "./vercel";
 import { mapConcurrent } from "./analytics";
 import {
+  summarizeAnthropic,
   summarizeNeon,
   summarizeScaleway,
   summarizeVercel,
+  type AnthropicCostRow,
   type NeonProject,
   type ScalewayConsumption,
   type UsageProvider,
@@ -56,13 +58,17 @@ async function vercelUsage(teamId: string): Promise<UsageProvider> {
   }
 }
 
-async function neonFetch(path: string, params: Record<string, string> = {}) {
+async function neonFetch(
+  key: string,
+  path: string,
+  params: Record<string, string> = {},
+) {
   const url = new URL(`/api/v2${path}`, "https://console.neon.tech");
-  for (const [key, value] of Object.entries(params))
-    if (value) url.searchParams.set(key, value);
+  for (const [name, value] of Object.entries(params))
+    if (value) url.searchParams.set(name, value);
   const response = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${process.env.NEON_API_KEY}`,
+      Authorization: `Bearer ${key}`,
       Accept: "application/json",
     },
     cache: "no-store",
@@ -88,19 +94,42 @@ async function neonUsage(): Promise<UsageProvider[]> {
     error: null,
     dashboardUrl: "https://console.neon.tech/app/projects",
   };
-  if (!process.env.NEON_API_KEY)
+  const accounts = ["", "_2", "_3"]
+    .map((suffix) => ({
+      key: process.env[`NEON_API_KEY${suffix}`] ?? "",
+      orgId: process.env[`NEON_ORG_ID${suffix}`] ?? "",
+    }))
+    .filter((account) => account.key);
+  if (!accounts.length)
     return [
       {
         ...base,
         error: "Configura NEON_API_KEY en el servidor para ver el uso de Neon.",
       },
     ];
+  const results = await Promise.all(
+    accounts.map((account) => neonAccountUsage(base, account)),
+  );
+  return results.flat();
+}
+
+async function neonAccountUsage(
+  base: UsageProvider,
+  { key, orgId }: { key: string; orgId: string },
+): Promise<UsageProvider[]> {
+  const fallback = {
+    ...base,
+    dashboardUrl: orgId
+      ? `https://console.neon.tech/app/${orgId}/projects`
+      : base.dashboardUrl,
+  };
   try {
-    const { projects = [] } = await neonFetch("/projects", {
+    const { projects = [] } = await neonFetch(key, "/projects", {
       limit: "50",
-      org_id: process.env.NEON_ORG_ID ?? "",
+      org_id: orgId,
     });
-    if (!projects.length) return [{ ...base, error: "No hay proyectos en Neon." }];
+    if (!projects.length)
+      return [{ ...fallback, error: "No hay proyectos en Neon." }];
     return await mapConcurrent(
       projects as { id: string; name: string }[],
       4,
@@ -109,6 +138,7 @@ async function neonUsage(): Promise<UsageProvider[]> {
         const dashboardUrl = `https://console.neon.tech/app/projects/${p.id}`;
         try {
           const { project } = (await neonFetch(
+            key,
             `/projects/${encodeURIComponent(p.id)}`,
           )) as { project: NeonProject & { consumption_period_start?: string } };
           const since = project.consumption_period_start
@@ -135,7 +165,7 @@ async function neonUsage(): Promise<UsageProvider[]> {
       },
     );
   } catch (error) {
-    return [{ ...base, error: message(error, "Uso de Neon no disponible.") }];
+    return [{ ...fallback, error: message(error, "Uso de Neon no disponible.") }];
   }
 }
 
@@ -185,14 +215,61 @@ async function scalewayUsage(): Promise<UsageProvider> {
   }
 }
 
+async function anthropicUsage(): Promise<UsageProvider> {
+  const budget = Number(process.env.ANTHROPIC_MONTHLY_BUDGET_USD) || 100;
+  const base: UsageProvider = {
+    provider: "anthropic",
+    name: "Claude API · Triple A",
+    plan: null,
+    periodLabel: `Este mes · presupuesto de ${budget} $`,
+    meters: [],
+    error: null,
+    dashboardUrl: "https://platform.claude.com/spending/cost",
+  };
+  const token = process.env.TRIPLE_A_GASTO_TOKEN;
+  if (!token)
+    return {
+      ...base,
+      error:
+        "Configura TRIPLE_A_GASTO_TOKEN en el servidor para ver el gasto de la API de Claude.",
+    };
+  try {
+    const response = await fetch(
+      process.env.TRIPLE_A_GASTO_URL ||
+        "https://triple-a-gestion-prototipo.vercel.app/api/gasto-ia",
+      {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok)
+      throw new Error(
+        typeof body.error === "string"
+          ? body.error.slice(0, 300)
+          : `Triple A no está disponible (${response.status}).`,
+      );
+    if (!Array.isArray(body.modelos))
+      throw new Error("Triple A ha devuelto un gasto no válido.");
+    return {
+      ...base,
+      meters: summarizeAnthropic(body.modelos as AnthropicCostRow[], budget),
+    };
+  } catch (error) {
+    return { ...base, error: message(error, "Gasto de la API de Claude no disponible.") };
+  }
+}
+
 export async function getUsage(teamId: string): Promise<UsageResult> {
-  const [vercel, neon, scaleway] = await Promise.all([
+  const [vercel, neon, scaleway, anthropic] = await Promise.all([
     vercelUsage(teamId),
     neonUsage(),
     scalewayUsage(),
+    anthropicUsage(),
   ]);
   return {
-    providers: [vercel, ...neon, scaleway],
+    providers: [vercel, ...neon, scaleway, anthropic],
     fetchedAt: new Date().toISOString(),
   };
 }
